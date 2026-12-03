@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>SEIKO // MUSIC — ขลุ่ยเพียงออ &amp; โน้ตเพลงเขมรพายเรือ</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23040811'/%3E%3Crect x='43' y='12' width='14' height='76' rx='6' fill='%23fbbf24'/%3E%3Ccircle cx='50' cy='32' r='3' fill='%23040811'/%3E%3Ccircle cx='50' cy='46' r='3' fill='%23040811'/%3E%3Ccircle cx='50' cy='60' r='3' fill='%23040811'/%3E%3Ccircle cx='50' cy='74' r='3' fill='%23040811'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <!-- MODE TABS -->
     <div class="mode-tabs">
       <button class="m-tab active" data-mode="song">1. ฝึกเป่าเพลง "เขมรพายเรือ" &amp; ดูนิ้วจับ</button>
-      <button class="m-tab" data-mode="chart">2. ตารางสอนจับนิ้วขลุ่ยเพียงออ (ด - ดํ)</button>
+      <button class="m-tab" data-mode="chart">2. ตารางสอนจับนิ้วขลุ่ยเพียงออ (ด - มํ)</button>
     </div>
 
     <!-- ============================================================
@@ -46,7 +46,7 @@
             <span class="status-badge" id="currentNoteBadge">โน้ต: ด (โดต่ำ)</span>
           </div>
 
-          <!-- NOTE BUTTONS BAR -->
+          <!-- NOTE BUTTONS BAR (ครบทั้งเสียงกลางและเสียงสูง ดํ รํ มํ) -->
           <div class="note-selector-bar" id="noteSelectorBar">
             <button class="n-btn active" data-note="ด">ด</button>
             <button class="n-btn" data-note="ร">ร</button>
@@ -55,7 +55,9 @@
             <button class="n-btn" data-note="ซ">ซ</button>
             <button class="n-btn" data-note="ล">ล</button>
             <button class="n-btn" data-note="ท">ท</button>
-            <button class="n-btn" data-note="ดํ">ดํ</button>
+            <button class="n-btn high-note" data-note="ดํ">ดํ</button>
+            <button class="n-btn high-note" data-note="รํ">รํ</button>
+            <button class="n-btn high-note" data-note="มํ">มํ</button>
           </div>
 
           <!-- KHLUI DIAGRAM -->
@@ -91,7 +93,7 @@
             <div class="sheet-legend">
               <span>● วงกลมทึบ = <strong>ปิดรู</strong></span>
               <span>○ วงกลมโปร่ง = <strong>เปิดรู</strong></span>
-              <span>ขีด ( <strong>-</strong> ) = <strong>ลากเสียง / เว้นจังหวะ</strong></span>
+              <span><strong style="color:#f87171;">จุดสีแดงบนโน้ต (ดํ รํ มํ)</strong> = <strong>เสียงสูง (เป่าลมแรงขึ้น)</strong></span>
             </div>
 
             <!-- ตารางโน้ตเพลงเขมรพายเรือ ท่อน 1 และ ท่อน 2 -->
@@ -109,7 +111,7 @@
         <div class="card-kicker">KHLUI PHIANG OR FINGERING GUIDE</div>
         <h2>หลักการวางมือและตารางสรุปการปิด-เปิดรูขลุ่ยเพียงออ</h2>
         <p class="guide-intro">
-          <strong>การวางมือมาตรฐาน:</strong> ใช้ <strong>มือซ้ายอยู่ด้านบน</strong> (นิ้วโป้งปิดรูค้ำด้านหลัง, นิ้วชี้-กลาง-นาง ปิด 3 รูบนด้านหน้า) และ <strong>มือขวาอยู่ด้านล่าง</strong> (นิ้วชี้-กลาง-นาง-ก้อย ปิด 4 รูล่างด้านหน้า)
+          <strong>การวางมือมาตรฐาน:</strong> ใช้ <strong>มือซ้ายอยู่ด้านบน</strong> (นิ้วโป้งปิดรูค้ำด้านหลัง, นิ้วชี้-กลาง-นาง ปิด 3 รูบนด้านหน้า) และ <strong>มือขวาอยู่ด้านล่าง</strong> (นิ้วชี้-กลาง-นาง-ก้อย ปิด 4 รูล่างด้านหน้า) สำหรับโน้ตที่มี <strong style="color:#f87171;">จุดสีแดงด้านบน (ดํ รํ มํ)</strong> ให้เป่าลมแรงและกระชับขึ้นเพื่อให้เสียงขึ้นสูง
         </p>
 
         <div class="chart-cards-grid" id="fullChartGrid"></div>
@@ -117,6 +119,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
