@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const khluiNotes = {
     'ด': {
       title: 'ด (โดต่ำ)',
+      isHigh: false,
       freq: 261.63,
       holes: [1, 1, 1, 1, 1, 1, 1, 1],
       leftDesc: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
@@ -43,7 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
       tip: 'เป่าลมเบาและนุ่มนวล หากเป่าแรงเกินไปเสียงจะเพี้ยนขึ้นสูง'
     },
     'ร': {
-      title: 'ร (เร)',
+      title: 'ร (เรกลาง)',
+      isHigh: false,
       freq: 293.66,
       holes: [1, 1, 1, 1, 1, 1, 1, 0],
       leftDesc: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
@@ -51,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
       tip: 'ยกนิ้วก้อยขวาขึ้นเพียงนิ้วเดียว'
     },
     'ม': {
-      title: 'ม (มี)',
+      title: 'ม (มีกลาง)',
+      isHigh: false,
       freq: 329.63,
       holes: [1, 1, 1, 1, 1, 1, 0, 0],
       leftDesc: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
@@ -60,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     'ฟ': {
       title: 'ฟ (ฟา)',
+      isHigh: false,
       freq: 349.23,
       holes: [1, 1, 1, 1, 1, 0, 0, 0],
       leftDesc: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
@@ -68,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     'ซ': {
       title: 'ซ (ซอล)',
+      isHigh: false,
       freq: 392.00,
       holes: [1, 1, 1, 1, 0, 0, 0, 0],
       leftDesc: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
@@ -76,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     'ล': {
       title: 'ล (ลา)',
+      isHigh: false,
       freq: 440.00,
       holes: [1, 1, 1, 0, 0, 0, 0, 0],
       leftDesc: 'ปิด โป้งหลัง + ชี้ + กลาง | เปิดนิ้วนางซ้าย',
@@ -84,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     'ท': {
       title: 'ท (ที)',
+      isHigh: false,
       freq: 493.88,
       holes: [1, 1, 0, 0, 0, 0, 0, 0],
       leftDesc: 'ปิด โป้งหลัง + นิ้วชี้ซ้าย | เปิด กลาง + นางซ้าย',
@@ -91,12 +98,31 @@ document.addEventListener('DOMContentLoaded', () => {
       tip: 'ปิดเฉพาะนิ้วโป้งหลังและนิ้วชี้ซ้าย'
     },
     'ดํ': {
-      title: 'ดํ (โดสูง)',
+      title: 'ดํ (โดสูง • จุดบน)',
+      isHigh: true,
       freq: 523.25,
       holes: [1, 0, 0, 0, 0, 0, 0, 0],
-      leftDesc: 'ปิดเฉพาะนิ้วโป้งค้ำด้านหลัง | เปิดหน้าทั้งหมด',
+      leftDesc: 'ปิดเฉพาะนิ้วโป้งค้ำด้านหลัง | เปิดรูหน้าทั้งหมด',
       rightDesc: 'เปิดทั้งหมด 4 นิ้ว (ใช้ปลายนิ้วก้อยประคองเลาขลุ่ย)',
-      tip: 'เปิดรูด้านหน้าทั้งหมด ปิดเฉพาะรูค้ำด้านหลัง'
+      tip: 'เสียงสูง (มีจุดแดงด้านบน): เปิดรูหน้าทั้งหมด ปิดเฉพาะรูค้ำหลัง'
+    },
+    'รํ': {
+      title: 'รํ (เรสูง • จุดบน)',
+      isHigh: true,
+      freq: 587.33,
+      holes: [1, 1, 1, 1, 0, 0, 0, 0],
+      leftDesc: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightDesc: 'เปิดทั้งหมด 4 นิ้ว (เป่าลมแรงขึ้นเป็นเสียงเรสูง)',
+      tip: 'เสียงเรสูง (มีจุดแดงด้านบน): จับนิ้วเหมือนเสียง "ซอล" แต่เป่าลมแรงขึ้น'
+    },
+    'มํ': {
+      title: 'มํ (มีสูง • จุดบน)',
+      isHigh: true,
+      freq: 659.25,
+      holes: [1, 1, 1, 0, 0, 0, 0, 0],
+      leftDesc: 'ปิด โป้งหลัง + ชี้ + กลาง | เปิดนิ้วนางซ้าย',
+      rightDesc: 'เปิดทั้งหมด 4 นิ้ว (เป่าลมแรงขึ้นเป็นเสียงมีสูง)',
+      tip: 'เสียงมีสูง (มีจุดแดงด้านบน): จับนิ้วเหมือนเสียง "ลา" แต่เป่าลมแรงขึ้น'
     }
   };
 
@@ -143,11 +169,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentNoteBadge = document.getElementById('currentNoteBadge');
   const fingerGuideBox = document.getElementById('fingerGuideBox');
 
-  let activeNote = 'ด';
-
   function selectNote(noteKey, shouldPlay = true) {
     if (!khluiNotes[noteKey]) return;
-    activeNote = noteKey;
 
     document.querySelectorAll('.n-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.note === noteKey);
@@ -155,16 +178,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const info = khluiNotes[noteKey];
     currentNoteBadge.textContent = `โน้ต: ${info.title}`;
+    currentNoteBadge.style.color = info.isHigh ? '#f87171' : 'var(--accent)';
+    currentNoteBadge.style.borderColor = info.isHigh ? '#f87171' : 'var(--accent)';
+
     fingerGuideBox.innerHTML =
       `<strong>มือซ้าย (บน):</strong> ${info.leftDesc}<br>` +
       `<strong>มือขวา (ล่าง):</strong> ${info.rightDesc}<br>` +
-      `<span style="color:var(--accent)">💡 เคล็ดลับ: ${info.tip}</span>`;
+      `<span style="color:${info.isHigh ? '#f87171' : 'var(--accent)'}">💡 เคล็ดลับ: ${info.tip}</span>`;
 
-    drawKhluiDiagram(info.holes);
+    drawKhluiDiagram(info.holes, info.isHigh);
     if (shouldPlay) playKhluiTone(noteKey);
   }
 
-  function drawKhluiDiagram(holes) {
+  function drawKhluiDiagram(holes, isHigh) {
     const w = khluiCanvas.width;
     const h = khluiCanvas.height;
     ctx.clearRect(0, 0, w, h);
@@ -174,7 +200,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const topY = 26;
     const pipeH = 382;
 
-    // เลาขลุ่ย (สีไม้ไผ่ทอง)
     const grad = ctx.createLinearGradient(pipeX, 0, pipeX + pipeW, 0);
     grad.addColorStop(0, '#b45309');
     grad.addColorStop(0.45, '#f59e0b');
@@ -188,15 +213,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // ปากนกแก้ว (ส่วนเป่าด้านบน)
+    // ปากนกแก้ว (บอกน้ำหนักลมเป่า: เบา/กลาง vs แรงขึ้นสำหรับเสียงสูง)
     ctx.fillStyle = '#78350f';
     ctx.fillRect(pipeX + 11, topY + 18, 14, 14);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = isHigh ? '#f87171' : '#94a3b8';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('ปากนกแก้ว (เป่าลม)', pipeX + pipeW + 12, topY + 28);
+    ctx.fillText(isHigh ? 'เป่าลมแรง (เสียงสูง)' : 'เป่าลมปกติ', pipeX + pipeW + 10, topY + 28);
 
-    // 1. รูนิ้วค้ำด้านหลัง (นิ้วโป้งซ้าย - วาดเยื้องด้านซ้ายของเลาขลุ่ย)
+    // 1. รูนิ้วค้ำด้านหลัง (นิ้วโป้งซ้าย)
     const thumbX = pipeX - 36;
     const thumbY = 98;
     ctx.strokeStyle = '#64748b';
@@ -277,30 +302,93 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 5. โน้ตเพลง "เขมรพายเรือ" ครบทั้ง 2 ท่อน (ตามภาพต้นฉบับ)
+  // 5. โน้ตเพลง "เขมรพายเรือ" พร้อมจุดเสียงสูง (ดํ รํ มํ) ตามภาพล่าสุดเป๊ะ
   // ==========================================
   const khemPhaiRueaSheet = [
     {
       section: 'ท่อน 1',
       rows: [
-        ['----', '----', 'ดรดฟ', '-ซ-ล', '----', 'ซลดร', 'มดมร', '-ด-ล'],
-        ['---ด', 'ลลลล', 'ฟรดฟ', '-ซ-ล', '----', 'ซลดร', 'มดมร', '-ด-ล'],
-        ['-รดล', 'ดซลด', '---ล', 'ดลซฟ', '----', 'ดรฟซ', 'ลฟลซ', '-ฟ-ร'],
-        ['-รดล', 'ดซลด', '---ล', 'ดลซฟ', '----', 'ดรฟซ', 'ลฟลซ', '-ฟ-ร']
+        [
+          ['-', '-', '-', '-'],
+          ['-', '-', '-', '-'],
+          ['ด', 'ร', 'ด', 'ฟ'],
+          ['-', 'ซ', '-', 'ล'],
+          ['-', '-', '-', '-'],
+          ['ซ', 'ล', 'ดํ', 'รํ'],
+          ['มํ', 'ดํ', 'มํ', 'รํ'],
+          ['-', 'ดํ', '-', 'ล']
+        ],
+        [
+          ['-', '-', '-', 'ดํ'],
+          ['ล', 'ล', 'ล', 'ล'],
+          ['ฟ', 'ร', 'ด', 'ฟ'],
+          ['-', 'ซ', '-', 'ล'],
+          ['-', '-', '-', '-'],
+          ['ซ', 'ล', 'ดํ', 'รํ'],
+          ['มํ', 'ดํ', 'มํ', 'รํ'],
+          ['-', 'ดํ', '-', 'ล']
+        ],
+        [
+          ['-', 'รํ', 'ดํ', 'ล'],
+          ['ดํ', 'ซ', 'ล', 'ดํ'],
+          ['-', '-', '-', 'ล'],
+          ['ดํ', 'ล', 'ซ', 'ฟ'],
+          ['-', '-', '-', '-'],
+          ['ด', 'ร', 'ฟ', 'ซ'],
+          ['ล', 'ฟ', 'ล', 'ซ'],
+          ['-', 'ฟ', '-', 'ร']
+        ],
+        [
+          ['-', 'รํ', 'ดํ', 'ล'],
+          ['ดํ', 'ซ', 'ล', 'ดํ'],
+          ['-', '-', '-', 'ล'],
+          ['ดํ', 'ล', 'ซ', 'ฟ'],
+          ['-', '-', '-', '-'],
+          ['ด', 'ร', 'ฟ', 'ซ'],
+          ['ล', 'ฟ', 'ล', 'ซ'],
+          ['-', 'ฟ', '-', 'ร']
+        ]
       ]
     },
     {
       section: 'ท่อน 2',
       rows: [
-        ['----', '----', 'ซฟรซ', '-ฟ-ร', '----', 'ดรฟซ', 'ลฟลซ', '-ฟ-ร'],
-        ['-รดล', 'ดซลด', '---ล', 'ดลซฟ', '----', 'ดรฟซ', 'ลฟลซ', '-ฟ-ร'],
-        ['-รดล', 'ดซลด', '---ล', 'ดลซฟ', '----', 'ดรฟซ', 'ลฟลซ', '-ฟ-ร']
+        [
+          ['-', '-', '-', '-'],
+          ['-', '-', '-', '-'],
+          ['ซ', 'ฟ', 'ร', 'ซ'],
+          ['-', 'ฟ', '-', 'ร'],
+          ['-', '-', '-', '-'],
+          ['ด', 'ร', 'ฟ', 'ซ'],
+          ['ล', 'ฟ', 'ล', 'ซ'],
+          ['-', 'ฟ', '-', 'ร']
+        ],
+        [
+          ['-', 'รํ', 'ดํ', 'ล'],
+          ['ดํ', 'ซ', 'ล', 'ดํ'],
+          ['-', '-', '-', 'ล'],
+          ['ดํ', 'ล', 'ซ', 'ฟ'],
+          ['-', '-', '-', '-'],
+          ['ด', 'ร', 'ฟ', 'ซ'],
+          ['ล', 'ฟ', 'ล', 'ซ'],
+          ['-', 'ฟ', '-', 'ร']
+        ],
+        [
+          ['-', 'รํ', 'ดํ', 'ล'],
+          ['ดํ', 'ซ', 'ล', 'ดํ'],
+          ['-', '-', '-', 'ล'],
+          ['ดํ', 'ล', 'ซ', 'ฟ'],
+          ['-', '-', '-', '-'],
+          ['ด', 'ร', 'ฟ', 'ซ'],
+          ['ล', 'ฟ', 'ล', 'ซ'],
+          ['-', 'ฟ', '-', 'ร']
+        ]
       ]
     }
   ];
 
   const musicSheetContainer = document.getElementById('musicSheetContainer');
-  const playableSequence = []; // เก็บลำดับโน้ตทั้งหมดสำหรับเล่นอัตโนมัติ
+  const playableSequence = [];
 
   function buildMusicSheet() {
     musicSheetContainer.innerHTML = '';
@@ -322,25 +410,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       sec.rows.forEach(rowCells => {
         const tr = document.createElement('tr');
-        rowCells.forEach(cellStr => {
+        rowCells.forEach(noteTokens => {
           const td = document.createElement('td');
-          // แยกตัวอักษรแต่ละจังหวะในห้องเพลง (4 จังหวะย่อย)
-          const chars = Array.from(cellStr);
-          chars.forEach(ch => {
+          noteTokens.forEach(tok => {
             const span = document.createElement('span');
-            if (khluiNotes[ch]) {
-              span.className = 'note-char';
-              span.textContent = ch;
-              span.title = `คลิกดูวิธีจับนิ้วโน้ต "${ch}"`;
+            if (khluiNotes[tok]) {
+              const noteObj = khluiNotes[tok];
+              span.className = 'note-char' + (noteObj.isHigh ? ' is-high' : '');
+              span.textContent = tok;
+              span.title = `คลิกดูนิ้วจับ: ${noteObj.title}`;
               span.addEventListener('click', () => {
                 stopAutoPlay();
                 highlightSpan(span);
-                selectNote(ch, true);
+                selectNote(tok, true);
               });
-              playableSequence.push({ note: ch, el: span });
+              playableSequence.push({ note: tok, el: span });
             } else {
               span.className = 'note-dash';
-              span.textContent = ch;
+              span.textContent = tok;
               playableSequence.push({ note: null, el: span });
             }
             td.appendChild(span);
@@ -420,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'mini-finger-card';
     card.innerHTML = `
       <div class="mfc-head">
-        <span class="mfc-note">${info.title}</span>
+        <span class="mfc-note" style="color:${info.isHigh ? '#f87171' : 'var(--accent)'}">${info.title}</span>
         <span class="mfc-holes" title="หลัง | หน้า 7 รู">${holesVisual}</span>
       </div>
       <div style="font-size:0.78rem; color:var(--text-body); line-height:1.5;">
