@@ -31,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ==========================================
   // 2. ข้อมูลการจับนิ้วขลุ่ยเพียงออ (1 = ปิดรู, 0 = เปิดรู)
-  // ลำดับรู: [นิ้วโป้งหลัง, ซ้ายชี้, ซ้ายกลาง, ซ้ายนาง, ขวาชี้, ขวากลาง, ขวานาง, ขวาก้อย]
   // ==========================================
   const khluiNotes = {
     'ด': {
@@ -127,38 +126,93 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ==========================================
-  // 3. ระบบสังเคราะห์เสียงขลุ่ยจำลอง (Web Audio API)
+  // 3. ระบบสังเคราะห์เสียงขลุ่ยกำลังสูง (BOOSTED WEB AUDIO API)
   // ==========================================
   let soundEnabled = true;
+  let volumeMultiplier = 1.5; // ค่าเริ่มต้น 150% ดังชัดเจน
   let audioCtx = null;
+  let compressor = null;
 
-  document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  const volumeSlider = document.getElementById('volumeSlider');
+  const volumeLabel = document.getElementById('volumeLabel');
+
+  soundToggleBtn.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
-    e.target.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+    soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
   });
 
-  function playKhluiTone(noteKey, durationSec = 0.36) {
-    if (!soundEnabled || !khluiNotes[noteKey]) return;
+  volumeSlider.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    volumeMultiplier = val / 100;
+    volumeLabel.textContent = val + '%';
+    if (val === 0) {
+      soundEnabled = false;
+      soundToggleBtn.textContent = '🔇';
+    } else if (!soundEnabled) {
+      soundEnabled = true;
+      soundToggleBtn.textContent = '🔊';
+    }
+  });
+
+  function playKhluiTone(noteKey, durationSec = 0.42) {
+    if (!soundEnabled || volumeMultiplier <= 0 || !khluiNotes[noteKey]) return;
+
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-10, audioCtx.currentTime);
+      compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+      compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+      compressor.connect(audioCtx.destination);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
 
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const baseFreq = khluiNotes[noteKey].freq;
 
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(khluiNotes[noteKey].freq, now);
+    // 1. คลื่นหลัก (Triangle) ให้ความนุ่มแบบเลาขลุ่ย
+    const oscMain = audioCtx.createOscillator();
+    oscMain.type = 'triangle';
+    oscMain.frequency.setValueAtTime(baseFreq, now);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+    // 2. คลื่นเสริม (Sine 1x) เพิ่มความหนาและพุ่งของเสียง
+    const oscBody = audioCtx.createOscillator();
+    oscBody.type = 'sine';
+    oscBody.frequency.setValueAtTime(baseFreq, now);
 
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+    // 3. ฮาร์มอนิกคู่แปด (Sine 2x) ให้ความใสกังวานแบบลมเป่าขลุ่ยไม้ไผ่
+    const oscAir = audioCtx.createOscillator();
+    oscAir.type = 'sine';
+    oscAir.frequency.setValueAtTime(baseFreq * 2, now);
+
+    const masterGain = audioCtx.createGain();
+    const airGain = audioCtx.createGain();
+    airGain.gain.setValueAtTime(0.24, now);
+
+    const peakLevel = Math.min(1.15, 0.62 * volumeMultiplier);
+
+    masterGain.gain.setValueAtTime(0.001, now);
+    masterGain.gain.exponentialRampToValueAtTime(peakLevel, now + 0.03);
+    masterGain.gain.setValueAtTime(peakLevel * 0.88, now + durationSec * 0.65);
+    masterGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+    oscMain.connect(masterGain);
+    oscBody.connect(masterGain);
+    oscAir.connect(airGain);
+    airGain.connect(masterGain);
+
+    masterGain.connect(compressor);
+
+    oscMain.start(now);
+    oscBody.start(now);
+    oscAir.start(now);
+
+    oscMain.stop(now + durationSec + 0.03);
+    oscBody.stop(now + durationSec + 0.03);
+    oscAir.stop(now + durationSec + 0.03);
   }
 
   // ==========================================
@@ -213,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // ปากนกแก้ว (บอกน้ำหนักลมเป่า: เบา/กลาง vs แรงขึ้นสำหรับเสียงสูง)
+    // ปากนกแก้ว
     ctx.fillStyle = '#78350f';
     ctx.fillRect(pipeX + 11, topY + 18, 14, 14);
     ctx.fillStyle = isHigh ? '#f87171' : '#94a3b8';
@@ -302,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 5. โน้ตเพลง "เขมรพายเรือ" พร้อมจุดเสียงสูง (ดํ รํ มํ) ตามภาพล่าสุดเป๊ะ
+  // 5. โน้ตเพลง "เขมรพายเรือ" พร้อมจุดเสียงสูง (ดํ รํ มํ)
   // ==========================================
   const khemPhaiRueaSheet = [
     {
