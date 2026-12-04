@@ -12,6 +12,7 @@
   --accent-contrast: #03060e;
   --accent-soft: rgba(56, 189, 248, 0.16);
   --good: #4ade80;
+  --high-note: #f43f5e;
   --bamboo-light: #d9a05b;
   --bamboo-dark: #8c5822;
 }
@@ -212,15 +213,28 @@ body {
   cursor: pointer;
 }
 
-.tempo-box {
+.control-pill {
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
-  padding: 6px 10px;
+  padding: 6px 11px;
   border-radius: 9px;
   font-size: 0.8rem;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+}
+
+.volume-control input[type="range"] {
+  width: 82px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#volumeLabel {
+  font-family: 'Courier New', monospace;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 36px;
 }
 
 .tempo-box select {
@@ -231,11 +245,22 @@ body {
   outline: none;
 }
 
-/* ตารางโน้ตเพลงไทย */
+/* ตารางโน้ตเพลงไทย ท่อน 1 และ ท่อน 2 */
 .sheet-wrap {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.section-divider-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-top: 4px;
 }
 
 .sheet-row {
@@ -248,29 +273,57 @@ body {
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  padding: 8px 4px;
-  text-align: center;
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  padding: 7px 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: border-color 0.12s ease;
 }
 
 .measure-cell:hover {
   border-color: var(--accent);
 }
 
-.measure-cell.active-beat {
-  background: var(--accent);
-  color: var(--accent-contrast);
+.measure-cell.active-measure {
   border-color: var(--accent);
-  transform: scale(1.04);
+  background: var(--bg-card);
 }
 
-.measure-cell.rest {
+.beat-char {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 24px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  border-radius: 4px;
+  padding-top: 4px;
+}
+
+/* จุดแดงด้านบนสำหรับโน้ตเสียงสูง (Octave) ตามภาพต้นฉบับ */
+.beat-char.is-high::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--high-note);
+}
+
+.beat-char.is-rest {
   color: var(--text-muted);
   font-weight: normal;
+}
+
+.beat-char.active-beat {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  transform: scale(1.14);
 }
 
 /* WORKSPACE GRID */
@@ -319,7 +372,7 @@ body {
   color: var(--text-muted);
 }
 
-/* FLUTE VISUAL */
+/* FLUTE VISUAL & MOUTHPIECE BREATH */
 .flute-visual-wrap {
   display: flex;
   flex-direction: column;
@@ -327,8 +380,30 @@ body {
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 18px 12px;
+  padding: 14px 12px 20px;
   flex: 1;
+}
+
+.mouthpiece-status {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mouthpiece-status.high-air {
+  border-color: var(--high-note);
+  color: var(--high-note);
+}
+
+.mouthpiece-status.normal-air {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .flute-mouthpiece {
@@ -348,17 +423,24 @@ body {
 
 .air-stream {
   position: absolute;
-  top: -12px;
-  width: 36px;
-  height: 8px;
+  top: -11px;
+  width: 34px;
+  height: 7px;
   border-radius: 10px;
   background: var(--accent);
   opacity: 0;
-  transition: opacity 0.1s ease;
+  transition: all 0.1s ease;
 }
 
 .air-stream.blowing {
   opacity: 0.9;
+}
+
+.air-stream.blowing.strong {
+  width: 54px;
+  height: 9px;
+  background: var(--high-note);
+  box-shadow: 0 0 10px var(--high-note);
 }
 
 .flute-body {
@@ -369,7 +451,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
   position: relative;
 }
@@ -410,9 +492,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .hole-row {
@@ -428,7 +510,7 @@ body {
   height: 30px;
   border-radius: 50%;
   border: 3px solid #3a1e04;
-  background: #1a0d02; /* เปิดรู (เห็นด้านในท่อมืด) */
+  background: #1a0d02;
   color: #fde68a;
   font-size: 0.65rem;
   font-weight: 900;
@@ -440,7 +522,7 @@ body {
 }
 
 .khlui-hole.closed {
-  background: var(--accent); /* ปิดรูสนิท */
+  background: var(--accent);
   border-color: #ffffff;
   color: var(--accent-contrast);
   box-shadow: 0 0 10px var(--accent);
@@ -462,7 +544,7 @@ body {
 .note-keys-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 9px;
 }
 
 .note-key-btn {
@@ -470,13 +552,14 @@ body {
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   border-radius: 12px;
-  padding: 13px 10px;
+  padding: 11px 8px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   transition: all 0.1s ease;
+  position: relative;
 }
 
 .note-key-btn:hover {
@@ -491,13 +574,27 @@ body {
 }
 
 .nk-thai {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 900;
+  position: relative;
+  display: inline-block;
+}
+
+.nk-thai.is-high::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--high-note);
 }
 
 .nk-sub {
   font-family: 'Courier New', monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   opacity: 0.85;
 }
 
@@ -520,14 +617,14 @@ body {
 .legend-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.8rem;
+  gap: 12px;
+  font-size: 0.78rem;
 }
 
 .dot {
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   vertical-align: middle;
   margin-right: 4px;
@@ -543,6 +640,10 @@ body {
   border: 2px solid #8c5822;
 }
 
+.dot.high-dot {
+  background: var(--high-note);
+}
+
 .fingering-guide p {
   font-size: 0.82rem;
   color: var(--text-body);
@@ -552,6 +653,9 @@ body {
 @media (max-width: 820px) {
   .workspace-grid {
     grid-template-columns: 1fr;
+  }
+  .sheet-row {
+    grid-template-columns: repeat(4, 1fr);
   }
   .hole-finger-tag {
     left: 88px;
