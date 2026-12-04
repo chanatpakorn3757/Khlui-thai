@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
-  // 1. ซิงก์ธีมหลักและเฉดสีร่วมกับ SEIKO KAMINARI / SEIKOLEARN
+  // 1. ซิงก์ธีมหลักร่วมกับ SEIKO KAMINARI / SEIKOLEARN
   // ==========================================================================
   const baseThemes = {
     abyssal:  { label: 'ABYSSAL',   defaultHex: '#38bdf8' },
@@ -47,38 +47,35 @@ document.addEventListener('DOMContentLoaded', () => {
   applySyncedTheme(activeThemeId, activeAccentHex);
 
   // ==========================================================================
-  // 2. เอนจินเสียงขลุ่ยเพียงออจากตัวอย่างเสียงบันทึกจริง (Multi-Sample Bamboo Wind)
-  //    - โหลดไฟล์เสียงบันทึกจริงครบทุกตัวโน้ต (C4 - E5) ไม่ใช้คลื่นสังเคราะห์แข็งๆ
-  //    - ปรับจูนละเอียดเข้าสู่สเกล 7 เสียงเท่าดนตรีไทย (Thai 7-Tone Equidistant)
-  //    - ใช้ระบบ Crossfade พรมนิ้วข้ามโน้ต ไม่ดึง Pitch แบบ Auto-Tune
+  // 2. เอนจินเสียงขลุ่ยเพียงออไม้ไผ่ธรรมชาติ (Pure Bamboo Air-Column Engine)
+  //    - ใช้ความถี่คีย์ C4 มาตรฐานที่ตรงหู ไม่เพี้ยนแบบสเกลยืด
+  //    - ตัด Vibrato สั่นลูกคอแบบฝรั่ง และตัด Pitch-Bend แบบ Auto-Tune ออกทั้งหมด
+  //    - จำลองเสียงลมผ่านดากขลุ่ย (Air Jet) + ความกังวานท่อไม้ไผ่ทรงกระบอก
   // ==========================================================================
-  class NaturalThaiKhluiEngine {
+  class PureBambooKhluiEngine {
     constructor() {
       this.ctx = null;
       this.masterGain = null;
-      this.warmthFilter = null;
-      this.sampleBuffers = {}; // เก็บ AudioBuffer แยกตามโน้ตจริง
+      this.noiseBuffer = null;
       this.activeVoices = [];
       this.volume = 1.0;
-      this.isLoaded = false;
 
-      // สเกลเสียงขลุ่ยเพียงออระบบ 7 เสียงเท่าดนตรีไทย (C4 = 261.63 Hz)
-      const C4 = 261.63;
-      this.thaiScaleMap = {
-        'ด':  { targetFreq: C4 * Math.pow(2, 0 / 7), sampleNote: 'C4', baseFreq: 261.63 },
-        'ร':  { targetFreq: C4 * Math.pow(2, 1 / 7), sampleNote: 'D4', baseFreq: 293.66 },
-        'ม':  { targetFreq: C4 * Math.pow(2, 2 / 7), sampleNote: 'E4', baseFreq: 329.63 },
-        'ฟ':  { targetFreq: C4 * Math.pow(2, 3 / 7), sampleNote: 'F4', baseFreq: 349.23 },
-        'ซ':  { targetFreq: C4 * Math.pow(2, 4 / 7), sampleNote: 'G4', baseFreq: 392.00 },
-        'ล':  { targetFreq: C4 * Math.pow(2, 5 / 7), sampleNote: 'A4', baseFreq: 440.00 },
-        'ท':  { targetFreq: C4 * Math.pow(2, 6 / 7), sampleNote: 'B4', baseFreq: 493.88 },
-        'ดํ': { targetFreq: C4 * Math.pow(2, 7 / 7), sampleNote: 'C5', baseFreq: 523.25 },
-        'รํ': { targetFreq: C4 * Math.pow(2, 8 / 7), sampleNote: 'D5', baseFreq: 587.33 },
-        'มํ': { targetFreq: C4 * Math.pow(2, 9 / 7), sampleNote: 'E5', baseFreq: 659.25 }
+      // ความถี่เสียงขลุ่ยเพียงออคีย์ C (โด = C4) ที่กลมกล่อมและตรงหูที่สุด
+      this.noteFreqs = {
+        'ด':  261.63, // C4
+        'ร':  293.66, // D4
+        'ม':  329.63, // E4
+        'ฟ':  349.23, // F4
+        'ซ':  392.00, // G4
+        'ล':  440.00, // A4
+        'ท':  493.88, // B4
+        'ดํ': 523.25, // C5
+        'รํ': 587.33, // D5
+        'มํ': 659.25  // E5
       };
     }
 
-    async init() {
+    init() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AudioCtx();
@@ -86,66 +83,29 @@ document.addEventListener('DOMContentLoaded', () => {
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = this.volume;
 
-        // กรองความอุ่นของท่อไม้ไผ่ ลดความแหลมบาดหู
-        this.warmthFilter = this.ctx.createBiquadFilter();
-        this.warmthFilter.type = 'lowpass';
-        this.warmthFilter.frequency.value = 2600;
-        this.warmthFilter.Q.value = 0.7;
-
-        // เสียงก้องห้องธรรมชาติ (Natural Room Ambience)
-        const reverb = this.createNaturalRoomReverb(1.35, 3.0);
+        // เสียงก้องอะคูสติกในห้องไม้ (Warm Acoustic Room)
+        const reverb = this.createAcousticReverb(1.2, 3.2);
         const dryGain = this.ctx.createGain();
         const wetGain = this.ctx.createGain();
         dryGain.gain.value = 0.88;
-        wetGain.gain.value = 0.20;
+        wetGain.gain.value = 0.18;
 
-        this.warmthFilter.connect(dryGain);
-        this.warmthFilter.connect(reverb);
+        this.masterGain.connect(dryGain);
+        this.masterGain.connect(reverb);
         reverb.connect(wetGain);
 
-        dryGain.connect(this.masterGain);
-        wetGain.connect(this.masterGain);
-        this.masterGain.connect(this.ctx.destination);
+        dryGain.connect(this.ctx.destination);
+        wetGain.connect(this.ctx.destination);
 
-        this.preloadAllBambooSamples();
+        this.noiseBuffer = this.createSoftAirNoise();
+
+        const badge = document.getElementById('audioSourceStatus');
+        if (badge) {
+          badge.textContent = '🎋 Khlui Phiang Aw • Pure Bamboo Acoustic';
+        }
       }
       if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
-      }
-    }
-
-    // โหลดไฟล์เสียงบันทึกจริงแยกตามโน้ตทั้ง 10 เสียง (Pan Flute / Shakuhachi Woodwind)
-    async preloadAllBambooSamples() {
-      const notesToLoad = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5'];
-      // ใช้ pan_flute ของ FluidR3_GM ซึ่งให้เนื้อเสียงลมไม้ไผ่กลมมนใกล้เคียงขลุ่ยเพียงออที่สุด
-      const primaryBase = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/pan_flute-mp3';
-      const fallbackBase = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/flute-mp3';
-
-      const badge = document.getElementById('audioSourceStatus');
-      if (badge) badge.textContent = '🎋 กำลังโหลดเสียงขลุ่ยไม้ไผ่จริง...';
-
-      let loadedCount = 0;
-      await Promise.all(notesToLoad.map(async (noteName) => {
-        try {
-          let resp = await fetch(`${primaryBase}/${noteName}.mp3`);
-          if (!resp.ok) {
-            resp = await fetch(`${fallbackBase}/${noteName}.mp3`);
-          }
-          if (resp.ok) {
-            const arrayBuf = await resp.arrayBuffer();
-            this.sampleBuffers[noteName] = await this.ctx.decodeAudioData(arrayBuf);
-            loadedCount++;
-          }
-        } catch (e) {
-          // ข้ามหากโหลดไม่สำเร็จ
-        }
-      }));
-
-      this.isLoaded = loadedCount > 0;
-      if (badge) {
-        badge.textContent = this.isLoaded
-          ? `🎋 เสียงขลุ่ยไม้ไผ่จริง (${loadedCount}/10 โน้ต) • Thai 7-Tone`
-          : '🎋 โหมดเสียงสำรอง (ออฟไลน์)';
+        this.ctx.resume();
       }
     }
 
@@ -156,7 +116,23 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    createNaturalRoomReverb(duration, decay) {
+    // สร้างเสียงลมเป่าแบบนุ่มนวล (Pink-ish Filtered Air Noise)
+    createSoftAirNoise() {
+      const size = this.ctx.sampleRate * 2;
+      const buffer = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < size; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.0990460;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+      }
+      return buffer;
+    }
+
+    createAcousticReverb(duration, decay) {
       const len = this.ctx.sampleRate * duration;
       const impulse = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
@@ -170,87 +146,101 @@ document.addEventListener('DOMContentLoaded', () => {
       return conv;
     }
 
-    // เป่าโน้ตขลุ่ยด้วยเสียงบันทึกจริง + Crossfade นุ่มนวล
     playNoteId(noteId, isHighOctave = false) {
       this.init();
-      const spec = this.thaiScaleMap[noteId] || this.thaiScaleMap['ซ'];
+      const freq = this.noteFreqs[noteId] || 392.00;
       const now = this.ctx.currentTime;
 
-      // ค่อยๆ เฟดเสียงโน้ตเก่าออกอย่างนุ่มนวล (Crossfade 45ms) เหมือนคนยกนิ้วเปลี่ยนรู
-      this.fadeOutOldVoices(0.045);
+      // ปิดเสียงโน้ตเก่าแบบนุ่มนวล (35ms) ไม่ดึงความถี่ข้ามโน้ต
+      this.fadeOutActiveVoices(0.035);
 
-      const buffer = this.sampleBuffers[spec.sampleNote];
-      if (buffer) {
-        const src = this.ctx.createBufferSource();
-        src.buffer = buffer;
+      // 1. คลื่นเสียงหลักของท่อไม้ไผ่ (นิ่ง ใส ไม่มี Vibrato สั่นหลอกหู)
+      const fundOsc = this.ctx.createOscillator();
+      fundOsc.type = 'sine';
+      fundOsc.frequency.setValueAtTime(freq, now);
 
-        // ปรับจูนละเอียดเข้าสเกลไทย 7 เสียงเท่า (ขยับเพียงเล็กน้อย ไม่ยืดเสียงจนเพี้ยน)
-        src.playbackRate.value = spec.targetFreq / spec.baseFreq;
+      // 2. ฮาร์มอนิกคู่ที่ 2 (Octave Overblow) บอกน้ำหนักลมเป่า
+      const octOsc = this.ctx.createOscillator();
+      octOsc.type = 'sine';
+      octOsc.frequency.setValueAtTime(freq * 2, now);
 
-        // วนลูปช่วงกลางของเสียงเป่าอย่างเนียนกริบหากกดค้างไว้นาน
-        if (buffer.duration > 1.2) {
-          src.loop = true;
-          src.loopStart = 0.45;
-          src.loopEnd = buffer.duration - 0.35;
-        }
+      // 3. ฮาร์มอนิกคู่ที่ 3 (ความอุ่นของเนื้อไม้ไผ่)
+      const fifthOsc = this.ctx.createOscillator();
+      fifthOsc.type = 'sine';
+      fifthOsc.frequency.setValueAtTime(freq * 3, now);
 
-        const voiceGain = this.ctx.createGain();
-        // เสียงสูง (ดํ รํ มํ) เพิ่มน้ำหนักลมเล็กน้อยให้คมชัด
-        const peakGain = isHighOctave ? 1.15 : 1.0;
+      const gFund = this.ctx.createGain();
+      const gOct = this.ctx.createGain();
+      const gFifth = this.ctx.createGain();
 
-        voiceGain.gain.setValueAtTime(0.001, now);
-        voiceGain.gain.linearRampToValueAtTime(peakGain, now + 0.045);
+      gFund.gain.value = 0.78;
+      gOct.gain.value = isHighOctave ? 0.24 : 0.14;
+      gFifth.gain.value = isHighOctave ? 0.06 : 0.03;
 
-        src.connect(voiceGain);
-        voiceGain.connect(this.warmthFilter);
+      // 4. เสียงลมผ่านดากขลุ่ย (ชัดเจนช่วงเริ่มเป่า 0.08 วินาทีแรก แล้วแผ่วเป็นลมประคองเสียง)
+      const airSrc = this.ctx.createBufferSource();
+      airSrc.buffer = this.noiseBuffer;
+      airSrc.loop = true;
 
-        src.start(now, 0.03); // ข้ามช่วงเงียบต้นไฟล์ 30ms เพื่อให้ตอบสนองไว
+      const airBandpass = this.ctx.createBiquadFilter();
+      airBandpass.type = 'bandpass';
+      airBandpass.frequency.setValueAtTime(freq * 2.0, now);
+      airBandpass.Q.value = 3.2;
 
-        const voiceObj = { src, voiceGain, stopped: false };
-        this.activeVoices.push(voiceObj);
-      } else {
-        // กรณีออฟไลน์สนิท ใช้เสียงขลุ่ยแบบ Soft Breath-Filtered Triangle
-        this.playOfflineFallback(spec.targetFreq, isHighOctave);
-      }
-    }
+      const airGain = this.ctx.createGain();
+      const attackBreath = isHighOctave ? 0.22 : 0.14;
+      const sustainBreath = isHighOctave ? 0.045 : 0.025;
 
-    playOfflineFallback(freq, isHighOctave) {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
+      airGain.gain.setValueAtTime(0.001, now);
+      airGain.gain.linearRampToValueAtTime(attackBreath, now + 0.02);
+      airGain.gain.exponentialRampToValueAtTime(sustainBreath, now + 0.14);
 
-      const subOsc = this.ctx.createOscillator();
-      subOsc.type = 'triangle';
-      subOsc.frequency.value = freq;
+      // 5. ตัวกรองเนื้อไม้ไผ่ (Bamboo Bore Lowpass)
+      const boreFilter = this.ctx.createBiquadFilter();
+      boreFilter.type = 'lowpass';
+      boreFilter.frequency.setValueAtTime(freq * 3.8, now);
+      boreFilter.Q.value = 0.8;
 
-      const subGain = this.ctx.createGain();
-      subGain.gain.value = isHighOctave ? 0.16 : 0.10;
+      // 6. Envelope การเริ่มเป่าลมเข้าเลาขลุ่ยอย่างนุ่มนวล
+      const voiceEnv = this.ctx.createGain();
+      voiceEnv.gain.setValueAtTime(0.0001, now);
+      voiceEnv.gain.linearRampToValueAtTime(0.72, now + 0.045);
 
-      const voiceGain = this.ctx.createGain();
-      voiceGain.gain.setValueAtTime(0.001, now);
-      voiceGain.gain.linearRampToValueAtTime(0.55, now + 0.05);
+      fundOsc.connect(gFund);
+      octOsc.connect(gOct);
+      fifthOsc.connect(gFifth);
 
-      osc.connect(voiceGain);
-      subOsc.connect(subGain);
-      subGain.connect(voiceGain);
-      voiceGain.connect(this.warmthFilter);
+      gFund.connect(boreFilter);
+      gOct.connect(boreFilter);
+      gFifth.connect(boreFilter);
 
-      osc.start(now);
-      subOsc.start(now);
+      airSrc.connect(airBandpass);
+      airBandpass.connect(airGain);
+      airGain.connect(boreFilter);
+
+      boreFilter.connect(voiceEnv);
+      voiceEnv.connect(this.masterGain);
+
+      fundOsc.start(now);
+      octOsc.start(now);
+      fifthOsc.start(now);
+      airSrc.start(now);
 
       this.activeVoices.push({
-        src: {
-          stop: () => {
-            try { osc.stop(); subOsc.stop(); } catch (e) {}
-          }
-        },
-        voiceGain,
-        stopped: false
+        voiceEnv,
+        stopped: false,
+        stopNodes: () => {
+          try {
+            fundOsc.stop();
+            octOsc.stop();
+            fifthOsc.stop();
+            airSrc.stop();
+          } catch (e) {}
+        }
       });
     }
 
-    fadeOutOldVoices(fadeTime = 0.08) {
+    fadeOutActiveVoices(fadeSec = 0.06) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       while (this.activeVoices.length > 0) {
@@ -258,24 +248,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (v.stopped) continue;
         v.stopped = true;
         try {
-          v.voiceGain.gain.cancelScheduledValues(now);
-          v.voiceGain.gain.setValueAtTime(Math.max(0.001, v.voiceGain.gain.value), now);
-          v.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeTime);
-          setTimeout(() => {
-            try { v.src.stop(); } catch (e) {}
-          }, Math.round(fadeTime * 1000) + 25);
+          v.voiceEnv.gain.cancelScheduledValues(now);
+          v.voiceEnv.gain.setValueAtTime(Math.max(0.0001, v.voiceEnv.gain.value), now);
+          v.voiceEnv.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+          setTimeout(() => v.stopNodes(), Math.round(fadeSec * 1000) + 25);
         } catch (e) {}
       }
     }
 
     stop() {
-      this.fadeOutOldVoices(0.09);
+      this.fadeOutActiveVoices(0.08);
     }
   }
 
-  const khluiAudio = new NaturalThaiKhluiEngine();
-  // เริ่มโหลดเสียงขลุ่ยไม้ไผ่จริงทันทีเมื่อเปิดหน้าเว็บ
-  khluiAudio.init();
+  const khluiAudio = new PureBambooKhluiEngine();
 
   // แถบปรับระดับเสียง 0% - 150%
   const volumeSlider = document.getElementById('volumeSlider');
