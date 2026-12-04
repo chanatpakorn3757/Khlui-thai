@@ -2,19 +2,19 @@
   --bg-base: #03060e;
   --bg-surface: #071022;
   --bg-card: #0c1933;
-  --bg-inset: #02050c;
-  --border-subtle: rgba(148, 163, 184, 0.2);
-  --border-strong: rgba(56, 189, 248, 0.58);
+  --bg-inset: #030814;
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(56, 189, 248, 0.55);
   --text-primary: #f8fafc;
   --text-body: #cbd5e1;
   --text-muted: #94a3b8;
   --accent: #38bdf8;
   --accent-contrast: #03060e;
-  --accent-soft: rgba(56, 189, 248, 0.16);
-  --good: #4ade80;
-  --high-note: #f43f5e;
-  --bamboo-light: #d9a05b;
-  --bamboo-dark: #8c5822;
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --high-red: #f43f5e;
+  --bamboo-1: #9a5b1e;
+  --bamboo-2: #e3a857;
+  --bamboo-3: #f3c67f;
 }
 
 [data-theme="phosphor"] {
@@ -22,15 +22,14 @@
   --bg-surface: #09140d;
   --bg-card: #0e1f15;
   --bg-inset: #020604;
-  --border-subtle: rgba(74, 222, 128, 0.2);
-  --border-strong: rgba(74, 222, 128, 0.58);
+  --border-subtle: rgba(74, 222, 128, 0.18);
+  --border-strong: rgba(74, 222, 128, 0.55);
   --text-primary: #f0fdf4;
   --text-body: #bbf7d0;
   --text-muted: #6ee7b7;
   --accent: #4ade80;
   --accent-contrast: #03060e;
-  --accent-soft: rgba(74, 222, 128, 0.16);
-  --good: #4ade80;
+  --accent-soft: rgba(74, 222, 128, 0.15);
 }
 
 [data-theme="amber"] {
@@ -38,22 +37,21 @@
   --bg-surface: #140e09;
   --bg-card: #1f160e;
   --bg-inset: #060402;
-  --border-subtle: rgba(251, 191, 36, 0.2);
-  --border-strong: rgba(251, 191, 36, 0.58);
+  --border-subtle: rgba(251, 191, 36, 0.18);
+  --border-strong: rgba(251, 191, 36, 0.55);
   --text-primary: #fffbeb;
   --text-body: #fde68a;
   --text-muted: #d6b88d;
   --accent: #fbbf24;
   --accent-contrast: #03060e;
-  --accent-soft: rgba(251, 191, 36, 0.16);
-  --good: #4ade80;
+  --accent-soft: rgba(251, 191, 36, 0.15);
 }
 
 [data-theme="titanium"] {
   --bg-base: #e2e8f0;
   --bg-surface: #f8fafc;
   --bg-card: #ffffff;
-  --bg-inset: #e2e8f0;
+  --bg-inset: #f1f5f9;
   --border-subtle: rgba(15, 23, 42, 0.14);
   --border-strong: rgba(2, 132, 199, 0.6);
   --text-primary: #0f172a;
@@ -62,7 +60,6 @@
   --accent: #0284c7;
   --accent-contrast: #ffffff;
   --accent-soft: rgba(2, 132, 199, 0.12);
-  --good: #16a34a;
 }
 
 * {
@@ -82,30 +79,33 @@ body {
   flex-direction: column;
 }
 
-/* HEADER */
+/* TOP HEADER */
 .app-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 20px;
+  padding: 10px 18px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 40;
 }
 
 .brand-group, .header-controls {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .brand h1 {
-  font-size: 1.15rem;
+  font-family: 'Courier New', monospace;
+  font-size: 1.05rem;
   font-weight: 900;
+  letter-spacing: 0.05em;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -113,11 +113,10 @@ body {
 
 .topic-pill {
   background: var(--accent-soft);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border-strong);
   color: var(--accent);
-  font-family: 'Courier New', monospace;
   font-size: 0.68rem;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
 }
 
@@ -125,10 +124,10 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
-  padding: 7px 12px;
-  border-radius: 9px;
+  padding: 6px 12px;
+  border-radius: 8px;
   font-size: 0.78rem;
-  font-weight: bold;
+  font-weight: 800;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
@@ -143,89 +142,19 @@ body {
   background: var(--accent);
 }
 
-/* CONTAINER */
-.khlui-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 18px 16px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* SONG SHEET PANEL */
-.song-panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  padding: 18px;
-}
-
-.song-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.sec-kicker {
-  display: block;
-  font-family: 'Courier New', monospace;
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: var(--accent);
-  margin-bottom: 2px;
-}
-
-.song-header h2 {
-  font-size: 1.25rem;
-}
-
-.playback-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.btn-play {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border: none;
-  padding: 9px 15px;
-  border-radius: 9px;
-  font-weight: 800;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-
-.btn-stop {
+.volume-pill {
   background: var(--bg-card);
-  color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  padding: 9px 13px;
-  border-radius: 9px;
-  font-weight: 700;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-
-.control-pill {
-  background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  padding: 6px 11px;
-  border-radius: 9px;
-  font-size: 0.8rem;
+  padding: 5px 11px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  font-size: 0.78rem;
 }
 
-.volume-control input[type="range"] {
-  width: 82px;
+.volume-pill input[type="range"] {
+  width: 78px;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -233,51 +162,509 @@ body {
 #volumeLabel {
   font-family: 'Courier New', monospace;
   font-weight: 800;
-  color: var(--accent);
-  min-width: 36px;
+  min-width: 38px;
+  color: var(--text-primary);
 }
 
-.tempo-box select {
-  background: transparent;
-  color: var(--accent);
-  border: none;
-  font-weight: bold;
-  outline: none;
-}
-
-/* ตารางโน้ตเพลงไทย ท่อน 1 และ ท่อน 2 */
-.sheet-wrap {
+/* MAIN CONTAINER */
+.khlui-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px 16px 36px;
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+
+/* MODE TABS */
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.section-divider-label {
+.mode-tab {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 9px 15px;
+  border-radius: 9px;
   font-size: 0.82rem;
-  font-weight: 900;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mode-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.tab-view {
+  display: none;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+/* 2-COLUMN PRACTICE GRID */
+.practice-grid {
+  display: grid;
+  grid-template-columns: 375px 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-top-row h2 {
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.note-status-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   color: var(--accent);
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: 99px;
+}
+
+/* 2x5 NOTE PAD GRID */
+.note-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.pad-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 9px;
+  height: 38px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.pad-btn:hover {
+  border-color: var(--accent);
+}
+
+.pad-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.pad-btn.is-high {
+  color: var(--high-red);
+}
+
+.pad-btn.active.is-high {
+  color: var(--accent-contrast);
+}
+
+.pad-char {
+  position: relative;
+  display: inline-block;
+  padding-top: 3px;
+}
+
+.pad-btn.is-high .pad-char::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--high-red);
+}
+
+.pad-btn.active.is-high .pad-char::before {
+  background: var(--accent-contrast);
+}
+
+/* FLUTE DIAGRAM BOX */
+.flute-diagram-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 13px;
+  padding: 14px 10px 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.breath-callout {
+  align-self: flex-end;
+  margin-right: 18px;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-body);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.breath-callout.strong {
+  color: var(--high-red);
+  border-color: var(--high-red);
+}
+
+.flute-assembly {
+  display: grid;
+  grid-template-columns: 1fr 30px 1fr;
+  align-items: stretch;
+  width: 100%;
+  gap: 8px;
+}
+
+/* ฝั่งซ้ายของเลาขลุ่ย */
+.flute-left-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 26px 0 46px;
+}
+
+.thumb-callout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.thumb-text {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.thumb-text strong {
+  color: var(--accent);
+}
+
+.thumb-text span {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.dotted-connector {
+  width: 14px;
+  border-top: 2px dotted var(--text-muted);
+}
+
+.hand-split-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.hand-up {
+  color: var(--accent);
+}
+
+.hand-down {
+  color: var(--text-muted);
+}
+
+/* ลำตัวไม้ไผ่ตรงกลาง */
+.bamboo-shaft {
+  width: 30px;
+  background: linear-gradient(90deg, var(--bamboo-1), var(--bamboo-2) 45%, var(--bamboo-3) 60%, var(--bamboo-1));
+  border-radius: 5px;
+  padding: 10px 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.mouth-slot {
+  width: 11px;
+  height: 16px;
+  background: #231204;
+  border-radius: 2px;
+  margin-bottom: 24px;
+  transition: box-shadow 0.1s ease;
+}
+
+.mouth-slot.blowing {
+  box-shadow: 0 0 10px var(--accent);
+  background: var(--accent);
+}
+
+.mouth-slot.blowing.strong {
+  box-shadow: 0 0 12px var(--high-red);
+  background: var(--high-red);
+}
+
+.shaft-holes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+
+.shaft-holes .hole-circle:nth-child(3) {
+  margin-bottom: 12px; /* เว้นระยะระหว่างมือซ้าย (3 รูบน) และมือขวา (4 รูล่าง) */
+}
+
+.hole-circle {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid #3d2006;
+  background: #1a0d02;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.hole-circle.thumb-hole {
+  width: 19px;
+  height: 19px;
+  border-color: var(--accent);
+}
+
+.hole-circle.closed {
+  background: var(--accent);
+  border-color: #ffffff;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* ฝั่งขวาของเลาขลุ่ย (ชื่อนิ้ว + สถานะ [ปิด]/[เปิด]) */
+.flute-right-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 49px;
+  gap: 11px;
+}
+
+.flute-right-labels .finger-status-item:nth-child(3) {
+  margin-bottom: 12px;
+}
+
+.finger-status-item {
+  height: 17px;
+  display: flex;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--text-body);
+  white-space: nowrap;
+}
+
+.finger-status-item .state-tag {
+  margin-left: 4px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.finger-status-item.is-open .state-tag {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+/* กล่องคำอธิบายการจับนิ้วด้านล่างการ์ดซ้าย */
+.finger-tip-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 11px 12px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--text-body);
+  margin-top: auto;
+}
+
+.finger-tip-box strong {
+  color: var(--text-primary);
+}
+
+.tip-highlight {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   RIGHT PANEL: โน้ตเพลงเขมรพายเรือ
+   ============================================================ */
+.sheet-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sheet-sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.sheet-header-row h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.sheet-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.btn-play {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-stop {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.speed-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.speed-box select {
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  font-weight: 800;
+  outline: none;
+}
+
+.symbol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--text-body);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sym-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.sym-dot.solid {
+  background: var(--text-primary);
+}
+
+.sym-dot.hollow {
+  border: 1.5px solid var(--text-muted);
+}
+
+.sym-dot.red {
+  background: var(--high-red);
+}
+
+.legend-red {
+  color: var(--high-red);
+  font-weight: 700;
+}
+
+/* ตารางห้องเพลง ท่อน 1 และ ท่อน 2 */
+.song-sheet-container {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.section-pill {
+  align-self: flex-start;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 6px;
   margin-top: 4px;
 }
 
 .sheet-row {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .measure-cell {
   background: var(--bg-inset);
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 7px 2px;
+  border-radius: 7px;
+  height: 36px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
   cursor: pointer;
   transition: border-color 0.12s ease;
 }
@@ -296,23 +683,26 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
-  height: 24px;
-  font-size: 0.96rem;
+  width: 15px;
+  height: 22px;
+  font-size: 0.9rem;
   font-weight: 800;
   border-radius: 4px;
-  padding-top: 4px;
+  padding-top: 3px;
 }
 
-/* จุดแดงด้านบนสำหรับโน้ตเสียงสูง (Octave) ตามภาพต้นฉบับ */
+.beat-char.is-high {
+  color: var(--high-red);
+}
+
 .beat-char.is-high::before {
   content: "";
   position: absolute;
-  top: 1px;
-  width: 5px;
-  height: 5px;
+  top: 0;
+  width: 4.5px;
+  height: 4.5px;
   border-radius: 50%;
-  background: var(--high-note);
+  background: var(--high-red);
 }
 
 .beat-char.is-rest {
@@ -323,342 +713,78 @@ body {
 .beat-char.active-beat {
   background: var(--accent);
   color: var(--accent-contrast);
-  transform: scale(1.14);
 }
 
-/* WORKSPACE GRID */
-.workspace-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 18px;
-  align-items: stretch;
+.beat-char.active-beat.is-high::before {
+  background: var(--accent-contrast);
 }
 
-.flute-card, .notes-card {
-  background: var(--bg-surface);
+/* ============================================================
+   TAB 2: ตารางสอนจับนิ้วขลุ่ยเพียงออ (ด - มํ)
+   ============================================================ */
+.chart-table-wrap {
+  overflow-x: auto;
   border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  border-radius: 12px;
 }
 
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.fingering-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
 }
 
-.card-head h3 {
-  font-size: 1rem;
+.fingering-table th, .fingering-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
 }
 
-.active-note-badge {
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-
-.sub-hint {
-  font-family: 'Courier New', monospace;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-/* FLUTE VISUAL & MOUTHPIECE BREATH */
-.flute-visual-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 14px 12px 20px;
-  flex: 1;
-}
-
-.mouthpiece-status {
+.fingering-table th {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
-  padding: 6px 12px;
-  font-size: 0.78rem;
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mouthpiece-status.high-air {
-  border-color: var(--high-note);
-  color: var(--high-note);
-}
-
-.mouthpiece-status.normal-air {
-  border-color: var(--accent);
   color: var(--accent);
+  font-size: 0.78rem;
 }
 
-.flute-mouthpiece {
-  width: 78px;
-  height: 36px;
-  background: linear-gradient(90deg, var(--bamboo-dark), var(--bamboo-light), var(--bamboo-dark));
-  border-radius: 8px 8px 2px 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
-  font-weight: 900;
-  color: #1f1204;
-  position: relative;
-  border-bottom: 3px solid #3b2006;
-}
-
-.air-stream {
-  position: absolute;
-  top: -11px;
-  width: 34px;
-  height: 7px;
-  border-radius: 10px;
-  background: var(--accent);
-  opacity: 0;
-  transition: all 0.1s ease;
-}
-
-.air-stream.blowing {
-  opacity: 0.9;
-}
-
-.air-stream.blowing.strong {
-  width: 54px;
-  height: 9px;
-  background: var(--high-note);
-  box-shadow: 0 0 10px var(--high-note);
-}
-
-.flute-body {
-  width: 86px;
-  background: linear-gradient(90deg, #7c4a19, #d99f59 42%, #e6b475 55%, #6e3f12);
-  border-radius: 4px 4px 12px 12px;
-  padding: 14px 10px 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 11px;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
-  position: relative;
-}
-
-.membrane-hole {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(255, 248, 220, 0.85);
-  border: 2px solid #59310b;
-  font-size: 0.55rem;
-  font-weight: 900;
-  color: #4a2707;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.thumb-hole-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  background: rgba(0, 0, 0, 0.28);
-  padding: 6px 8px;
-  border-radius: 10px;
-  width: 100%;
-}
-
-.hole-label {
-  font-size: 0.58rem;
-  font-weight: bold;
-  color: #fffbeb;
-  text-align: center;
-}
-
-.front-holes-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 2px;
-}
-
-.hole-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  position: relative;
-}
-
-.khlui-hole {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 3px solid #3a1e04;
-  background: #1a0d02;
-  color: #fde68a;
-  font-size: 0.65rem;
-  font-weight: 900;
+.fingering-table tr:hover {
+  background: var(--accent-soft);
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.1s ease;
 }
 
-.khlui-hole.closed {
+.mini-holes {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.mini-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+  display: inline-block;
+}
+
+.mini-dot.closed {
   background: var(--accent);
   border-color: #ffffff;
-  color: var(--accent-contrast);
-  box-shadow: 0 0 10px var(--accent);
 }
 
-.hole-finger-tag {
-  position: absolute;
-  left: 94px;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  color: var(--text-body);
+.btn-mini-listen {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  padding: 2px 7px;
-  border-radius: 6px;
-}
-
-/* NOTE KEYS GRID */
-.note-keys-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-
-.note-key-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  border-radius: 12px;
-  padding: 11px 8px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  transition: all 0.1s ease;
-  position: relative;
-}
-
-.note-key-btn:hover {
-  border-color: var(--accent);
-}
-
-.note-key-btn.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  border-color: var(--accent);
-  transform: scale(0.97);
-}
-
-.nk-thai {
-  font-size: 1.12rem;
-  font-weight: 900;
-  position: relative;
-  display: inline-block;
-}
-
-.nk-thai.is-high::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--high-note);
-}
-
-.nk-sub {
-  font-family: 'Courier New', monospace;
-  font-size: 0.7rem;
-  opacity: 0.85;
-}
-
-.fingering-guide {
-  background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 13px;
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fingering-guide h4 {
-  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
   color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
 }
 
-.legend-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 0.78rem;
-}
-
-.dot {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  vertical-align: middle;
-  margin-right: 4px;
-}
-
-.dot.closed {
-  background: var(--accent);
-  border: 1px solid #ffffff;
-}
-
-.dot.open {
-  background: #1a0d02;
-  border: 2px solid #8c5822;
-}
-
-.dot.high-dot {
-  background: var(--high-note);
-}
-
-.fingering-guide p {
-  font-size: 0.82rem;
-  color: var(--text-body);
-  line-height: 1.5;
-}
-
-@media (max-width: 820px) {
-  .workspace-grid {
+@media (max-width: 960px) {
+  .practice-grid {
     grid-template-columns: 1fr;
   }
   .sheet-row {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .hole-finger-tag {
-    left: 88px;
-    font-size: 0.66rem;
   }
 }
