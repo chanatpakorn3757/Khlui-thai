@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applySyncedTheme(activeThemeId, activeAccentHex);
 
   // ==========================================================================
-  // 2. เอนจินเสียงขลุ่ยไม้ไผ่สมจริง + ปุ่มปรับระดับเสียง (Volume Control)
+  // 2. เอนจินเสียงขลุ่ยไม้ไผ่สมจริง (รองรับ Volume 0% - 150%)
   // ==========================================================================
   class RealisticKhluiEngine {
     constructor() {
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
       this.masterGain = null;
       this.activeVoice = null;
       this.noiseBuffer = null;
-      this.volume = 0.80;
+      this.volume = 1.0; // ค่าเริ่มต้น 100%
     }
 
     init() {
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const reverb = this.createBambooReverb(1.3, 2.8);
         const dryGain = this.ctx.createGain();
         const wetGain = this.ctx.createGain();
-        dryGain.gain.value = 0.84;
+        dryGain.gain.value = 0.85;
         wetGain.gain.value = 0.22;
 
         this.masterGain.connect(dryGain);
@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setVolume(percent) {
-      this.volume = Math.max(0, Math.min(1, percent / 100));
+      this.volume = Math.max(0, Math.min(1.5, percent / 100));
       if (this.masterGain && this.ctx) {
         this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
       }
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     playFreq(freq, isHighOctave = false) {
       this.init();
       const now = this.ctx.currentTime;
-      const breathIntensity = isHighOctave ? 0.026 : 0.015;
+      const breathIntensity = isHighOctave ? 0.025 : 0.015;
 
       if (this.activeVoice) {
         const v = this.activeVoice;
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
         v.bodyFilter.frequency.setTargetAtTime(freq * 3.4, now, 0.03);
 
         v.breathGain.gain.cancelScheduledValues(now);
-        v.breathGain.gain.setValueAtTime(isHighOctave ? 0.085 : 0.055, now);
+        v.breathGain.gain.setValueAtTime(isHighOctave ? 0.08 : 0.05, now);
         v.breathGain.gain.exponentialRampToValueAtTime(breathIntensity, now + 0.12);
         return;
       }
@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const khluiAudio = new RealisticKhluiEngine();
 
-  // เชื่อมต่อปุ่มปรับระดับเสียง (Volume Slider)
+  // แถบปรับระดับเสียง 0% - 150%
   const volumeSlider = document.getElementById('volumeSlider');
   const volumeLabel = document.getElementById('volumeLabel');
   const volIcon = document.getElementById('volIcon');
@@ -242,97 +242,201 @@ document.addEventListener('DOMContentLoaded', () => {
   volumeSlider.addEventListener('input', (e) => {
     const val = parseInt(e.target.value, 10);
     volumeLabel.textContent = `${val}%`;
-    volIcon.textContent = val === 0 ? '🔇' : val < 45 ? '🔉' : '🔊';
+    volIcon.textContent = val === 0 ? '🔇' : val < 50 ? '🔉' : '🔊';
     khluiAudio.setVolume(val);
   });
 
   // ==========================================================================
-  // 3. ข้อมูลผังเปิด-ปิดรูและแรงลมขลุ่ยเพียงออจริง (1 = ปิดรู, 0 = เปิดรู)
+  // 3. สลับโหมด 2 แท็บด้านบน
   // ==========================================================================
-  const frontHoleLabels = [
-    'รู 1 (ชี้ซ้าย)',
-    'รู 2 (กลางซ้าย)',
-    'รู 3 (นางซ้าย)',
-    'รู 4 (ชี้ขวา)',
-    'รู 5 (กลางขวา)',
-    'รู 6 (นางขวา)',
-    'รู 7 (ก้อยขวา)'
+  document.querySelectorAll('.mode-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      tabBtn.classList.add('active');
+      document.getElementById(tabBtn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ==========================================================================
+  // 4. ข้อมูลผังเปิด-ปิดรูขลุ่ยเพียงออและคำแนะนำการวางนิ้วแต่ละโน้ต
+  // ==========================================================================
+  const fingerNames = [
+    'นิ้วชี้ซ้าย',
+    'นิ้วกลางซ้าย',
+    'นิ้วนางซ้าย',
+    'นิ้วชี้ขวา',
+    'นิ้วกลางขวา',
+    'นิ้วนางขวา',
+    'นิ้วก้อยขวา'
   ];
 
   const frontHolesContainer = document.getElementById('frontHolesContainer');
-  frontHoleLabels.forEach((label, idx) => {
+  const rightFingerLabels = document.getElementById('rightFingerLabels');
+
+  fingerNames.forEach((fName, idx) => {
     const holeNum = idx + 1;
-    const row = document.createElement('div');
-    row.className = 'hole-row';
-    row.innerHTML = `
-      <button class="khlui-hole" id="hole-${holeNum}" data-hole="${holeNum}">${holeNum}</button>
-      <span class="hole-finger-tag">${label}</span>
-    `;
-    frontHolesContainer.appendChild(row);
+    const holeBtn = document.createElement('button');
+    holeBtn.className = 'hole-circle';
+    holeBtn.id = `hole-${holeNum}`;
+    holeBtn.dataset.hole = holeNum;
+    holeBtn.title = `รูที่ ${holeNum} (${fName})`;
+    frontHolesContainer.appendChild(holeBtn);
+
+    const labelRow = document.createElement('div');
+    labelRow.className = 'finger-status-item';
+    labelRow.id = `finger-label-${holeNum}`;
+    labelRow.innerHTML = `${fName} <span class="state-tag">[ปิด]</span>`;
+    rightFingerLabels.appendChild(labelRow);
   });
 
-  // ตารางโน้ตขลุ่ยเพียงออจริง [รูค้ำหลัง, รู1, รู2, รู3, รู4, รู5, รู6, รู7]
+  // ตารางโน้ต 10 เสียง [รูโป้งหลัง, ชี้ซ้าย, กลางซ้าย, นางซ้าย, ชี้ขวา, กลางขวา, นางขวา, ก้อยขวา]
   const khluiNotes = [
-    { id: 'ด',  char: 'ด', isHigh: false, name: 'โด (ต่ำ)',  freq: 261.63, key: 'a', holes: [1, 1, 1, 1, 1, 1, 1, 1], breath: 'เป่าลมปกติ (เบา-นุ่ม)', desc: 'ปิดสนิททุกนิ้ว (รูค้ำหลัง + รูหน้า 1-7)' },
-    { id: 'ร',  char: 'ร', isHigh: false, name: 'เร (ต่ำ)',  freq: 293.66, key: 's', holes: [1, 1, 1, 1, 1, 1, 1, 0], breath: 'เป่าลมปกติ', desc: 'เปิดรูที่ 7 (ยกนิ้วก้อยขวา)' },
-    { id: 'ม',  char: 'ม', isHigh: false, name: 'มี (ต่ำ)',  freq: 329.63, key: 'd', holes: [1, 1, 1, 1, 1, 1, 0, 0], breath: 'เป่าลมปกติ', desc: 'เปิดรูที่ 6-7 (ยกนิ้วนางขวาและก้อยขวา)' },
-    { id: 'ฟ',  char: 'ฟ', isHigh: false, name: 'ฟา',        freq: 349.23, key: 'f', holes: [1, 1, 1, 1, 1, 0, 0, 0], breath: 'เป่าลมปกติ', desc: 'เปิดรูที่ 5-7 (ยกนิ้วกลาง นาง ก้อยขวา)' },
-    { id: 'ซ',  char: 'ซ', isHigh: false, name: 'ซอล',       freq: 392.00, key: 'g', holes: [1, 1, 1, 1, 0, 0, 0, 0], breath: 'เป่าลมปกติ', desc: 'เปิดมือขวาทั้งหมด (ปิดรูค้ำหลัง + รู 1-3)' },
-    { id: 'ล',  char: 'ล', isHigh: false, name: 'ลา',        freq: 440.00, key: 'h', holes: [1, 1, 1, 0, 0, 0, 0, 0], breath: 'เป่าลมปกติ', desc: 'ปิดรูค้ำหลัง + รู 1-2 (นิ้วชี้และกลางซ้าย)' },
-    { id: 'ท',  char: 'ท', isHigh: false, name: 'ที',        freq: 493.88, key: 'j', holes: [1, 1, 0, 0, 0, 0, 0, 0], breath: 'เป่าลมปกติ', desc: 'ปิดรูค้ำหลัง + รู 1 (นิ้วชี้ซ้าย)' },
-    { id: 'ดํ', char: 'ด', isHigh: true,  name: 'โด (สูง)',  freq: 523.25, key: 'k', holes: [1, 0, 0, 0, 0, 0, 0, 0], breath: 'เป่าลมแรงขึ้น (จุดแดง)', desc: 'ปิดเฉพาะรูค้ำหลัง (โป้งซ้าย) เปิดรูหน้าทั้งหมด 1-7' },
-    { id: 'รํ', char: 'ร', isHigh: true,  name: 'เร (สูง)',  freq: 587.33, key: 'l', holes: [1, 1, 1, 1, 1, 1, 1, 0], breath: 'เป่าลมแรงขึ้น (จุดแดง)', desc: 'ปิดรูค้ำหลัง + รู 1-6 เปิดรู 7 แล้วเร่งลมขึ้นคู่แปด' },
-    { id: 'มํ', char: 'ม', isHigh: true,  name: 'มี (สูง)',  freq: 659.25, key: ';', holes: [1, 1, 1, 1, 1, 1, 0, 0], breath: 'เป่าลมแรงขึ้น (จุดแดง)', desc: 'ปิดรูค้ำหลัง + รู 1-5 เปิดรู 6-7 แล้วเร่งลมขึ้นคู่แปด' }
+    {
+      id: 'ด', char: 'ด', isHigh: false, label: 'ด (โดต่ำ)', freq: 261.63, key: 'a',
+      holes: [1, 1, 1, 1, 1, 1, 1, 1],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'ปิดครบทุกนิ้ว (ชี้ + กลาง + นาง + ก้อย)',
+      tip: '💡 เคล็ดลับ: เป่าลมเบาและนุ่มนวล หากเป่าแรงเกินไปเสียงจะเพี้ยนขึ้นคู่แปด'
+    },
+    {
+      id: 'ร', char: 'ร', isHigh: false, label: 'ร (เรต่ำ)', freq: 293.66, key: 's',
+      holes: [1, 1, 1, 1, 1, 1, 1, 0],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'ปิดนิ้วชี้ กลาง นาง (ยกนิ้วก้อยขวาเปิดรู 7)',
+      tip: '💡 เคล็ดลับ: ยกนิ้วก้อยขวาขึ้นเล็กน้อยพอให้ลมระบายออกสะดวก'
+    },
+    {
+      id: 'ม', char: 'ม', isHigh: false, label: 'ม (มีต่ำ)', freq: 329.63, key: 'd',
+      holes: [1, 1, 1, 1, 1, 1, 0, 0],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'ปิดนิ้วชี้ กลาง (เปิดรู 6-7 นิ้วนางและก้อยขวา)',
+      tip: '💡 เคล็ดลับ: รักษาแรงลมสม่ำเสมอ เสียงมีจะกังวานนุ่มนวล'
+    },
+    {
+      id: 'ฟ', char: 'ฟ', isHigh: false, label: 'ฟ (ฟา)', freq: 349.23, key: 'f',
+      holes: [1, 1, 1, 1, 1, 0, 0, 0],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'ปิดเฉพาะนิ้วชี้ขวา (เปิดรู 5-6-7)',
+      tip: '💡 เคล็ดลับ: ใช้นิ้วโป้งขวาช่วยประคองด้านใต้เลาขลุ่ยไม่ให้ขลุ่ยแกว่ง'
+    },
+    {
+      id: 'ซ', char: 'ซ', isHigh: false, label: 'ซ (ซอล)', freq: 392.00, key: 'g',
+      holes: [1, 1, 1, 1, 0, 0, 0, 0],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'เปิดทั้งหมด (ยกนิ้วมือขวาทุกนิ้ว)',
+      tip: '💡 เคล็ดลับ: เป็นเสียงหลักของขลุ่ยเพียงออ เป่าง่ายและกังวานที่สุด'
+    },
+    {
+      id: 'ล', char: 'ล', isHigh: false, label: 'ล (ลา)', freq: 440.00, key: 'h',
+      holes: [1, 1, 1, 0, 0, 0, 0, 0],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดโป้งหลัง + ชี้ซ้าย + กลางซ้าย (เปิดนิ้วนางซ้าย)',
+      rightSummary: 'เปิดทั้งหมด (ยกนิ้วมือขวาทุกนิ้ว)',
+      tip: '💡 เคล็ดลับ: ระวังอย่าให้ขอบนิ้วนางซ้ายบังรูที่ 3'
+    },
+    {
+      id: 'ท', char: 'ท', isHigh: false, label: 'ท (ที)', freq: 493.88, key: 'j',
+      holes: [1, 1, 0, 0, 0, 0, 0, 0],
+      breath: 'เป่าลมปกติ',
+      leftSummary: 'ปิดโป้งหลัง + นิ้วชี้ซ้าย (เปิดกลางและนางซ้าย)',
+      rightSummary: 'เปิดทั้งหมด (ยกนิ้วมือขวาทุกนิ้ว)',
+      tip: '💡 เคล็ดลับ: ควบคุมลมให้นิ่ง เสียงทีจะคมชัดไม่แกว่ง'
+    },
+    {
+      id: 'ดํ', char: 'ด', isHigh: true, label: 'ดํ (โดสูง)', freq: 523.25, key: 'k',
+      holes: [1, 0, 0, 0, 0, 0, 0, 0],
+      breath: 'เป่าลมแรงขึ้น',
+      leftSummary: 'ปิดเฉพาะนิ้วโป้งซ้าย (รูค้ำหลัง) เปิดนิ้วหน้าทั้งหมด',
+      rightSummary: 'เปิดทั้งหมด (ยกนิ้วมือขวาทุกนิ้ว)',
+      tip: '💡 เคล็ดลับ: บีบช่องลมริมฝีปากให้เล็กลงและเป่าลมพุ่งขึ้นเล็กน้อย'
+    },
+    {
+      id: 'รํ', char: 'ร', isHigh: true, label: 'รํ (เรสูง)', freq: 587.33, key: 'l',
+      holes: [1, 1, 1, 1, 1, 1, 1, 0],
+      breath: 'เป่าลมแรงขึ้น',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'ปิดนิ้วชี้ กลาง นาง (เปิดรู 7) + เร่งลมขึ้นคู่แปด',
+      tip: '💡 เคล็ดลับ: จับนิ้วเหมือนเสียง "เรต่ำ" แต่เป่าลมแรงขึ้นเพื่อขึ้นเสียงสูง'
+    },
+    {
+      id: 'มํ', char: 'ม', isHigh: true, label: 'มํ (มีสูง)', freq: 659.25, key: ';',
+      holes: [1, 1, 1, 1, 1, 1, 0, 0],
+      breath: 'เป่าลมแรงขึ้น',
+      leftSummary: 'ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)',
+      rightSummary: 'ปิดนิ้วชี้ กลาง (เปิดรู 6-7) + เร่งลมขึ้นคู่แปด',
+      tip: '💡 เคล็ดลับ: จับนิ้วเหมือนเสียง "มีต่ำ" แล้วส่งลมกระชับขึ้นคู่แปด'
+    }
   ];
 
-  function updateFingeringVisual(holesArray, noteObj, isBlowing = true) {
-    holesArray.forEach((state, idx) => {
-      const holeEl = document.getElementById(`hole-${idx}`);
-      if (holeEl) holeEl.classList.toggle('closed', state === 1);
+  // อัปเดตแผนภาพเลาขลุ่ย ป้าย [ปิด]/[เปิด] และกล่องคำอธิบายด้านล่าง
+  function selectAndShowNote(noteObj, isBlowing = false) {
+    if (!noteObj) return;
+
+    // อัปเดตไฮไลต์ปุ่มในตาราง 2x5
+    document.querySelectorAll('.pad-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.noteId === noteObj.id);
     });
 
-    const airEl = document.getElementById('airStream');
-    const breathBox = document.getElementById('breathStatusBox');
-    const breathText = document.getElementById('breathModeText');
+    // อัปเดตป้ายบอกโน้ตมุมขวาบนของการ์ดซ้าย
+    document.getElementById('currentNoteDisplay').textContent = `โน้ต: ${noteObj.label}`;
 
-    if (noteObj) {
-      document.getElementById('currentNoteDisplay').textContent = `โน้ต: ${noteObj.name}`;
-      document.getElementById('fingeringInstruction').textContent = `วิธีวางนิ้ว "${noteObj.name}": ${noteObj.desc}`;
+    // อัปเดตสถานะรูทั้งหมด 8 รู (0 = รูโป้งหลัง, 1-7 = รูหน้า)
+    noteObj.holes.forEach((state, idx) => {
+      const holeEl = document.getElementById(`hole-${idx}`);
+      if (holeEl) holeEl.classList.toggle('closed', state === 1);
 
-      if (isBlowing) {
-        breathText.textContent = noteObj.breath;
-        breathBox.className = `mouthpiece-status ${noteObj.isHigh ? 'high-air' : 'normal-air'}`;
-        airEl.className = `air-stream blowing ${noteObj.isHigh ? 'strong' : ''}`;
-      } else {
-        breathText.textContent = 'พักเสียง / ผ่อนลม';
-        breathBox.className = 'mouthpiece-status';
-        airEl.className = 'air-stream';
+      if (idx >= 1) {
+        const labelEl = document.getElementById(`finger-label-${idx}`);
+        if (labelEl) {
+          labelEl.classList.toggle('is-open', state === 0);
+          labelEl.querySelector('.state-tag').textContent = state === 1 ? '[ปิด]' : '[เปิด]';
+        }
       }
+    });
+
+    // อัปเดตข้อความแรงลมและแสงที่ปากขลุ่ย
+    const breathText = document.getElementById('breathModeText');
+    const airStream = document.getElementById('airStream');
+    breathText.textContent = noteObj.breath;
+    breathText.classList.toggle('strong', noteObj.isHigh);
+
+    if (isBlowing) {
+      airStream.className = `mouth-slot blowing ${noteObj.isHigh ? 'strong' : ''}`;
+    } else {
+      airStream.className = 'mouth-slot';
     }
+
+    // อัปเดตกล่องสรุปมือซ้าย/มือขวา/เคล็ดลับด้านล่าง
+    document.getElementById('fingeringInstruction').innerHTML = `
+      <div><strong>มือซ้าย (บน):</strong> ${noteObj.leftSummary}</div>
+      <div><strong>มือขวา (ล่าง):</strong> ${noteObj.rightSummary}</div>
+      <div class="tip-highlight">${noteObj.tip}</div>
+    `;
   }
 
-  // สร้างปุ่มแป้นเป่าโน้ต
+  // สร้างปุ่มแป้นโน้ต 2 แถว x 5 ปุ่ม
   const noteKeysGrid = document.getElementById('noteKeysGrid');
   khluiNotes.forEach(note => {
     const btn = document.createElement('button');
-    btn.className = 'note-key-btn';
+    btn.className = `pad-btn ${note.isHigh ? 'is-high' : ''}`;
     btn.dataset.noteId = note.id;
-    btn.innerHTML = `
-      <span class="nk-thai ${note.isHigh ? 'is-high' : ''}">${note.char}</span>
-      <span class="nk-sub">${note.name} [${note.key.toUpperCase()}]</span>
-    `;
+    btn.title = `${note.label} [คีย์ ${note.key.toUpperCase()}]`;
+    btn.innerHTML = `<span class="pad-char">${note.char}</span>`;
 
     const startPlay = (e) => {
       e.preventDefault();
-      document.querySelectorAll('.note-key-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      updateFingeringVisual(note.holes, note, true);
+      selectAndShowNote(note, true);
       khluiAudio.playFreq(note.freq, note.isHigh);
     };
 
     const stopPlay = () => {
-      btn.classList.remove('active');
-      updateFingeringVisual(note.holes, note, false);
+      document.getElementById('airStream').className = 'mouth-slot';
       khluiAudio.stop();
     };
 
@@ -343,13 +447,12 @@ document.addEventListener('DOMContentLoaded', () => {
     noteKeysGrid.appendChild(btn);
   });
 
+  // รองรับการกดคีย์บอร์ด A - ;
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     const found = khluiNotes.find(n => n.key === e.key.toLowerCase());
     if (found) {
-      const btn = document.querySelector(`.note-key-btn[data-note-id="${found.id}"]`);
-      if (btn) btn.classList.add('active');
-      updateFingeringVisual(found.holes, found, true);
+      selectAndShowNote(found, true);
       khluiAudio.playFreq(found.freq, found.isHigh);
     }
   });
@@ -357,19 +460,49 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('keyup', (e) => {
     const found = khluiNotes.find(n => n.key === e.key.toLowerCase());
     if (found) {
-      const btn = document.querySelector(`.note-key-btn[data-note-id="${found.id}"]`);
-      if (btn) btn.classList.remove('active');
-      updateFingeringVisual(found.holes, found, false);
+      document.getElementById('airStream').className = 'mouth-slot';
       khluiAudio.stop();
     }
   });
 
   // ==========================================================================
-  // 4. โน้ตเพลงเขมรพายเรือ ตรงตามภาพต้นฉบับ (ท่อน ๑ และ ท่อน ๒)
+  // 5. สร้างตารางในแท็บที่ 2 (ตารางสอนจับนิ้วขลุ่ยเพียงออ ด - มํ)
+  // ==========================================================================
+  const fingeringTableBody = document.getElementById('fingeringTableBody');
+  khluiNotes.forEach(note => {
+    const tr = document.createElement('tr');
+    const thumbDot = `<span class="mini-dot ${note.holes[0] ? 'closed' : ''}"></span>`;
+    const leftDots = note.holes.slice(1, 4).map(h => `<span class="mini-dot ${h ? 'closed' : ''}"></span>`).join('');
+    const rightDots = note.holes.slice(4, 8).map(h => `<span class="mini-dot ${h ? 'closed' : ''}"></span>`).join('');
+
+    tr.innerHTML = `
+      <td><strong>${note.id}</strong></td>
+      <td>${note.label}</td>
+      <td><div class="mini-holes">${thumbDot}</div></td>
+      <td><div class="mini-holes">${leftDots}</div></td>
+      <td><div class="mini-holes">${rightDots}</div></td>
+      <td>${note.breath}</td>
+      <td><button class="btn-mini-listen">▶ ฟังเสียง</button></td>
+    `;
+
+    tr.addEventListener('click', () => {
+      selectAndShowNote(note, true);
+      khluiAudio.playFreq(note.freq, note.isHigh);
+      setTimeout(() => {
+        khluiAudio.stop();
+        document.getElementById('airStream').className = 'mouth-slot';
+      }, 500);
+    });
+
+    fingeringTableBody.appendChild(tr);
+  });
+
+  // ==========================================================================
+  // 6. โน้ตเพลงเขมรพายเรือ ท่อน 1 และ ท่อน 2 (ตรงตามแผ่นโน้ตทุกช่อง)
   // ==========================================================================
   const khamenSongSections = [
     {
-      title: 'ท่อน ๑',
+      title: 'ท่อน 1',
       rows: [
         [ ['-', '-', '-', '-'], ['-', '-', '-', '-'], ['ด', 'ร', 'ด', 'ฟ'], ['-', 'ซ', '-', 'ล'], ['-', '-', '-', '-'], ['ซ', 'ล', 'ดํ', 'รํ'], ['มํ', 'ดํ', 'มํ', 'รํ'], ['-', 'ดํ', '-', 'ล'] ],
         [ ['-', '-', '-', 'ดํ'], ['ล', 'ล', 'ล', 'ล'], ['ฟ', 'ร', 'ด', 'ฟ'], ['-', 'ซ', '-', 'ล'], ['-', '-', '-', '-'], ['ซ', 'ล', 'ดํ', 'รํ'], ['มํ', 'ดํ', 'มํ', 'รํ'], ['-', 'ดํ', '-', 'ล'] ],
@@ -378,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ]
     },
     {
-      title: 'ท่อน ๒',
+      title: 'ท่อน 2',
       rows: [
         [ ['-', '-', '-', '-'], ['-', '-', '-', '-'], ['ซ', 'ฟ', 'ร', 'ซ'], ['-', 'ฟ', '-', 'ร'], ['-', '-', '-', '-'], ['ด', 'ร', 'ฟ', 'ซ'], ['ล', 'ฟ', 'ล', 'ซ'], ['-', 'ฟ', '-', 'ร'] ],
         [ ['-', 'รํ', 'ดํ', 'ล'], ['ดํ', 'ซ', 'ล', 'ดํ'], ['-', '-', '-', 'ล'], ['ดํ', 'ล', 'ซ', 'ฟ'], ['-', '-', '-', '-'], ['ด', 'ร', 'ฟ', 'ซ'], ['ล', 'ฟ', 'ล', 'ซ'], ['-', 'ฟ', '-', 'ร'] ],
@@ -388,13 +521,13 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   const songSheetGrid = document.getElementById('songSheetGrid');
-  const timelineBeats = []; // ลำดับจังหวะย่อยทั้งหมดสำหรับเป่าอัตโนมัติ
+  const timelineBeats = [];
 
   khamenSongSections.forEach(section => {
-    const secLabel = document.createElement('div');
-    secLabel.className = 'section-divider-label';
-    secLabel.textContent = section.title;
-    songSheetGrid.appendChild(secLabel);
+    const pill = document.createElement('div');
+    pill.className = 'section-pill';
+    pill.textContent = section.title;
+    songSheetGrid.appendChild(pill);
 
     section.rows.forEach(rowMeasures => {
       const rowDiv = document.createElement('div');
@@ -418,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
           timelineBeats.push({ charEl: span, measureEl, note: noteObj, isRest });
         });
 
-        // คลิกที่ห้องเพลงเพื่อฟังเสียงของห้องนั้นทันที (4 จังหวะย่อย)
+        // คลิกที่ช่องเพื่อดูนิ้วจับและฟังเสียงของห้องนั้นทีละตัวโน้ต
         measureEl.addEventListener('click', () => {
           stopAutoSong();
           const tempoMs = parseInt(document.getElementById('tempoSelect').value, 10) || 290;
@@ -426,13 +559,14 @@ document.addEventListener('DOMContentLoaded', () => {
           if (startIdx === -1) return;
 
           let step = 0;
-          const previewTimer = setInterval(() => {
+          const runStep = () => {
             document.querySelectorAll('.beat-char').forEach(el => el.classList.remove('active-beat'));
             document.querySelectorAll('.measure-cell').forEach(el => el.classList.remove('active-measure'));
 
             if (step >= 4) {
               clearInterval(previewTimer);
               khluiAudio.stop();
+              document.getElementById('airStream').className = 'mouth-slot';
               return;
             }
 
@@ -441,12 +575,15 @@ document.addEventListener('DOMContentLoaded', () => {
               item.measureEl.classList.add('active-measure');
               item.charEl.classList.add('active-beat');
               if (item.note) {
-                updateFingeringVisual(item.note.holes, item.note, true);
+                selectAndShowNote(item.note, true);
                 khluiAudio.playFreq(item.note.freq, item.note.isHigh);
               }
             }
             step++;
-          }, tempoMs);
+          };
+
+          runStep();
+          const previewTimer = setInterval(runStep, tempoMs);
         });
 
         rowDiv.appendChild(measureEl);
@@ -457,7 +594,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================================
-  // 5. ระบบเป่าเพลงอัตโนมัติ (ข้ามห้องพักว่างตอนต้นให้เริ่มเป่าได้ต่อเนื่อง)
+  // 7. ระบบเล่นอัตโนมัติ (Auto-Play)
   // ==========================================================================
   let songTimer = null;
   let beatPointer = 0;
@@ -470,10 +607,8 @@ document.addEventListener('DOMContentLoaded', () => {
     khluiAudio.stop();
     document.querySelectorAll('.beat-char').forEach(el => el.classList.remove('active-beat'));
     document.querySelectorAll('.measure-cell').forEach(el => el.classList.remove('active-measure'));
-    document.getElementById('breathStatusBox').className = 'mouthpiece-status';
-    document.getElementById('breathModeText').textContent = 'หยุดเป่า';
-    document.getElementById('airStream').className = 'air-stream';
-    document.getElementById('playSongBtn').textContent = '▶ เป่าเพลงอัตโนมัติ';
+    document.getElementById('airStream').className = 'mouth-slot';
+    document.getElementById('playSongBtn').textContent = '▶ เล่นอัตโนมัติ';
   }
 
   document.getElementById('playSongBtn').addEventListener('click', () => {
@@ -483,9 +618,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const tempoMs = parseInt(document.getElementById('tempoSelect').value, 10) || 290;
-    document.getElementById('playSongBtn').textContent = '⏸ กำลังเป่า...';
-    // เริ่มจากห้องที่ 3 (ด ร ด ฟ) เพื่อไม่ต้องรอ 2 ห้องว่างแรกนานเกินไป
-    beatPointer = 8;
+    document.getElementById('playSongBtn').textContent = '⏸ กำลังเล่น...';
+    beatPointer = 8; // เริ่มเป่าตั้งแต่ห้องที่ 3 (ด ร ด ฟ)
 
     const tick = () => {
       if (beatPointer >= timelineBeats.length) {
@@ -501,23 +635,18 @@ document.addEventListener('DOMContentLoaded', () => {
       b.charEl.classList.add('active-beat');
 
       if (b.note) {
-        // โน้ตตัวใหม่ -> เปลี่ยนตำแหน่งนิ้วและเสียงตามโน้ตนั้น
-        updateFingeringVisual(b.note.holes, b.note, true);
+        selectAndShowNote(b.note, true);
         khluiAudio.playFreq(b.note.freq, b.note.isHigh);
       } else {
-        // เครื่องหมาย "-"
-        // หากเป็นห้องว่าง 4 ขีดติดกัน ("----") ให้หยุดพักลมหายใจ
         const measureIdx = Math.floor(beatPointer / 4);
-        const isFullRestMeasure = timelineBeats
+        const isFullRest = timelineBeats
           .slice(measureIdx * 4, measureIdx * 4 + 4)
           .every(item => item.isRest);
 
-        if (isFullRestMeasure) {
+        if (isFullRest) {
           khluiAudio.stop();
-          document.getElementById('breathModeText').textContent = 'พักหายใจ (ห้องว่าง)';
-          document.getElementById('airStream').className = 'air-stream';
+          document.getElementById('airStream').className = 'mouth-slot';
         }
-        // หากเป็น "-" หน้าโน้ต (เช่น -ซ-ล) ให้ลากเสียงเดิมค้างไว้ตามจังหวะเพลงไทย
       }
 
       beatPointer++;
@@ -529,6 +658,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('stopSongBtn').addEventListener('click', stopAutoSong);
 
-  // ตั้งค่าเริ่มต้นแสดงผังนิ้วโน้ต "โด (ต่ำ)"
-  updateFingeringVisual(khluiNotes[0].holes, khluiNotes[0], false);
+  // ตั้งค่าเริ่มต้นแสดงโน้ต "ด (โดต่ำ)" เหมือนในภาพตัวอย่าง
+  selectAndShowNote(khluiNotes[0], false);
 });
