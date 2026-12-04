@@ -3,24 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ขลุ่ยเพียงออ &amp; โน้ตเพลงเขมรพายเรือ — SEIKOLEARN</title>
+  <title>SEIKO // MUSIC — ขลุ่ยเพียงออ • KHLUI LAB</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23040811'/%3E%3Cpath d='M25 14 L28.5 23.5 L38 27 L28.5 30.5 L25 40 L21.5 30.5 L12 27 L21.5 23.5 Z' fill='%2338bdf8'/%3E%3Ctext x='54' y='73' font-family='monospace' font-weight='900' font-size='44' fill='%23f8fafc' text-anchor='middle'%3ESK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
-  <!-- GLOBAL HEADER -->
+  <!-- TOP HEADER BAR -->
   <header class="app-header">
     <div class="brand-group">
       <a class="btn-nav" href="https://chanatpakorn3757.github.io/SeikoKam/" title="กลับหน้าหลัก SEIKOLEARN">
-        ← SEIKOLEARN
+        ◀ SEIKO
       </a>
       <div class="brand">
-        <h1>ขลุ่ยเพียงออ <span class="topic-pill">THAI MUSIC LAB</span></h1>
+        <h1>SEIKO // MUSIC <span class="topic-pill">ขลุ่ยเพียงออ • KHLUI LAB</span></h1>
       </div>
     </div>
 
     <div class="header-controls">
+      <!-- สถานะแหล่งเสียงขลุ่ยอ้างอิง -->
+      <div class="audio-source-badge" id="audioSourceStatus" title="อ้างอิงสเกลเสียงดนตรีไทย 7 ขั้นเท่า และคลังเสียงเครื่องเป่าไม้จริง">
+        🎋 Thai 7-Tone + Real Flute Sample
+      </div>
+
+      <!-- แถบปรับระดับเสียง 0% - 150% -->
+      <div class="volume-pill">
+        <span id="volIcon">🔊</span>
+        <input type="range" id="volumeSlider" min="0" max="150" value="100" title="ปรับระดับเสียงขลุ่ย (สูงสุด 150%)">
+        <span id="volumeLabel">100%</span>
+      </div>
+
       <button class="btn-nav" id="themeBtn" title="เปลี่ยนธีมสี">
         <span class="theme-dot"></span>
         <span id="themeLabel">ABYSSAL</span>
@@ -29,106 +41,124 @@
   </header>
 
   <main class="khlui-container">
-    <!-- แผงควบคุมการเล่นเพลงเขมรพายเรือ & ปรับระดับเสียง -->
-    <section class="song-panel">
-      <div class="song-header">
-        <div>
-          <span class="sec-kicker">THAI CLASSICAL MELODY // โน้ตเพลงไทยเดิม</span>
-          <h2>เพลงเขมรพายเรือ (ท่อน ๑ – ท่อน ๒)</h2>
+    <!-- เลย์เอาต์ 2 คอลัมน์: เห็นเลาขลุ่ยการเปิด-ปิดรู และ โน้ตเพลงเขมรพายเรือ พร้อมกันตลอดเวลา -->
+    <div class="sync-workspace">
+
+      <!-- ============================================================
+           ฝั่งซ้าย: แผนภาพเลาขลุ่ยเพียงออ & การเปิด-ปิดรูแบบเรียลไทม์
+           ============================================================ -->
+      <section class="panel-card left-flute-panel">
+        <div class="panel-top-row">
+          <h2>แผนภาพเลาขลุ่ยเพียงออ</h2>
+          <span class="note-status-pill" id="currentNoteDisplay">โน้ต: ด (โดต่ำ)</span>
         </div>
 
-        <div class="playback-controls">
-          <button class="btn-play" id="playSongBtn">▶ เป่าเพลงอัตโนมัติ</button>
-          <button class="btn-stop" id="stopSongBtn">■ หยุด</button>
+        <!-- แป้นโน้ต 2 แถว x 5 ปุ่ม (ด ร ม ฟ ซ / ล ท ดํ รํ มํ) -->
+        <div class="note-pad-grid" id="noteKeysGrid"></div>
 
-          <!-- ปุ่มปรับระดับเสียง (Volume Control) -->
-          <div class="control-pill volume-control">
-            <span id="volIcon">🔊</span>
-            <input type="range" id="volumeSlider" min="0" max="100" value="80" title="ปรับระดับเสียงขลุ่ย">
-            <span id="volumeLabel">80%</span>
-          </div>
+        <!-- พื้นที่วาดเลาขลุ่ยไม้ไผ่พร้อมเส้นชี้ตำแหน่งนิ้วซ้าย-ขวา -->
+        <div class="flute-diagram-box">
+          <div class="breath-callout" id="breathModeText">เป่าลมปกติ</div>
 
-          <!-- ปรับความเร็ว -->
-          <label class="control-pill tempo-box">
-            <span>ความเร็ว:</span>
-            <select id="tempoSelect">
-              <option value="420">ช้า (ฝึกหัด)</option>
-              <option value="290" selected>ปานกลาง</option>
-              <option value="210">เร็ว</option>
-            </select>
-          </label>
-        </div>
-      </div>
+          <div class="flute-assembly">
+            <!-- ป้ายด้านซ้าย (รูค้ำหลัง + ตัวบอกมือซ้าย/มือขวา) -->
+            <div class="flute-left-labels">
+              <div class="thumb-callout">
+                <div class="thumb-text">
+                  <strong>นิ้วโป้งซ้าย</strong>
+                  <span>(รูค้ำหลัง)</span>
+                </div>
+                <button class="hole-circle thumb-hole closed" id="hole-0" data-hole="0" title="รูค้ำหลัง (นิ้วโป้งซ้าย)"></button>
+                <span class="dotted-connector"></span>
+              </div>
 
-      <!-- ตารางโน้ตเพลงเขมรพายเรือ ท่อน ๑ และ ท่อน ๒ -->
-      <div class="sheet-wrap" id="songSheetGrid"></div>
-    </section>
-
-    <!-- พื้นที่จำลองเลาขลุ่ยเพียงออและผังการปิดนิ้ว -->
-    <section class="workspace-grid">
-      <!-- ฝั่งซ้าย: เลาขลุ่ยเพียงออแบบโต้ตอบ -->
-      <div class="flute-card">
-        <div class="card-head">
-          <h3>ผังเปิด-ปิดรู &amp; ปากขลุ่ยเพียงออ</h3>
-          <span class="active-note-badge" id="currentNoteDisplay">พร้อมเป่า • กดโน้ตด้านล่าง</span>
-        </div>
-
-        <div class="flute-visual-wrap">
-          <!-- แถบแสดงการเป่าลมที่ปากขลุ่ย / ดากขลุ่ย -->
-          <div class="mouthpiece-status" id="breathStatusBox">
-            <span class="breath-title">การเป่าปากขลุ่ย:</span>
-            <strong id="breathModeText">รอการเป่าลม</strong>
-          </div>
-
-          <!-- ปากนกแก้ว / ดากขลุ่ย -->
-          <div class="flute-mouthpiece" id="fluteMouthpiece">
-            <span>ดากขลุ่ย</span>
-            <div class="air-stream" id="airStream"></div>
-          </div>
-
-          <!-- ลำตัวขลุ่ย -->
-          <div class="flute-body">
-            <!-- รูเยื่อ (ปิดด้วยเยื่อไผ่) -->
-            <div class="membrane-hole" title="รูเยื่อ (ปิดเยื่อไผ่)">เยื่อ</div>
-
-            <!-- รูนิ้วค้ำด้านหลัง (นิ้วหัวแม่มือซ้าย) -->
-            <div class="thumb-hole-wrap">
-              <span class="hole-label">รูค้ำหลัง (โป้งซ้าย)</span>
-              <button class="khlui-hole" id="hole-0" data-hole="0" title="รูค้ำหลัง (นิ้วโป้งซ้าย)">
-                <span>หลัง</span>
-              </button>
+              <div class="hand-split-guide">
+                <span class="hand-up">▲ มือซ้าย (บน)</span>
+                <span class="hand-down">▼ มือขวา (ล่าง)</span>
+              </div>
             </div>
 
-            <!-- รูบังคับเสียงด้านหน้า 7 รู (บนลงล่าง) -->
-            <div class="front-holes-list" id="frontHolesContainer"></div>
+            <!-- ลำตัวเลาขลุ่ยไม้ไผ่ตรงกลาง -->
+            <div class="bamboo-shaft">
+              <div class="mouth-slot" id="airStream" title="ดากขลุ่ย / ปากนกแก้ว"></div>
+              <div class="shaft-holes" id="frontHolesContainer"></div>
+            </div>
+
+            <!-- ป้ายบอกสถานะนิ้วด้านขวาของรู 1-7 -->
+            <div class="flute-right-labels" id="rightFingerLabels"></div>
           </div>
         </div>
-      </div>
 
-      <!-- ฝั่งขวา: แป้นเป่าโน้ตขลุ่ยแต่ละเสียง + คำอธิบายการปิดนิ้ว -->
-      <div class="notes-card">
-        <div class="card-head">
-          <h3>แป้นเสียงขลุ่ยเพียงออ (กดค้างเพื่อเป่าลากเสียง)</h3>
-          <span class="sub-hint">คีย์บอร์ด: A S D F G H J K L ;</span>
+        <!-- กล่องสรุปวิธีวางนิ้วและแหล่งอ้างอิงเสียงขลุ่ย -->
+        <div class="finger-tip-box" id="fingeringInstruction">
+          <div><strong>มือซ้าย (บน):</strong> ปิดครบทุกนิ้ว (โป้งหลัง + ชี้ + กลาง + นาง)</div>
+          <div><strong>มือขวา (ล่าง):</strong> ปิดครบทุกนิ้ว (ชี้ + กลาง + นาง + ก้อย)</div>
+          <div class="tip-highlight">💡 เคล็ดลับ: เป่าลมเบาและนุ่มนวล หากเป่าแรงเกินไปเสียงจะเพี้ยนขึ้นคู่แปด</div>
         </div>
 
-        <div class="note-keys-grid" id="noteKeysGrid"></div>
+        <div class="ref-citation-box">
+          <strong>แหล่งอ้างอิงระบบเสียงขลุ่ย:</strong>
+          <span>สเกล 7 เสียงเท่าดนตรีไทย (Thai 7-Tone Equidistant, C4≈261.6Hz) ผสานตัวอย่างเสียงเครื่องเป่าไม้จริงจากคลังเสียงสาธารณะ <em>University of Iowa Electronic Music Studios (MIS) &amp; FreePats Woodwind Archive</em></span>
+        </div>
+      </section>
 
-        <div class="fingering-guide">
-          <h4>หลักการเปิด-ปิดรูและเป่าลมขลุ่ยเพียงออ:</h4>
-          <div class="legend-row">
-            <span><i class="dot closed"></i> วงกลมทึบ = <strong>ปิดรูสนิท</strong></span>
-            <span><i class="dot open"></i> วงกลมโปร่ง = <strong>เปิดรู (ยกนิ้ว)</strong></span>
-            <span><i class="dot high-dot"></i> จุดแดงบนโน้ต = <strong>เป่าลมแรง (เสียงสูง)</strong></span>
+      <!-- ============================================================
+           ฝั่งขวา: โน้ตเพลงเขมรพายเรือ ท่อน 1 และ ท่อน 2 (ซิงก์กับรูขลุ่ยฝั่งซ้ายทันที)
+           ============================================================ -->
+      <section class="panel-card right-sheet-panel">
+        <div class="sheet-header-row">
+          <div>
+            <span class="sheet-sub">โน้ตเพลงไทยเดิม (คลิกที่ช่องเพื่อดูการเปิด-ปิดรูขลุ่ยทีละห้อง)</span>
+            <h2>เขมรพายเรือ</h2>
           </div>
-          <p id="fingeringInstruction">
-            คลิกที่ห้องโน้ตเพลงเขมรพายเรือ หรือกดปุ่ม <strong>▶ เป่าเพลงอัตโนมัติ</strong> เพื่อดูตำแหน่งนิ้วและจังหวะการเป่าลมทีละตัว
-          </p>
+
+          <div class="sheet-controls">
+            <button class="btn-play" id="playSongBtn">▶ เล่นอัตโนมัติ</button>
+            <button class="btn-stop" id="stopSongBtn">■ หยุด</button>
+            <label class="speed-box">
+              <span>ความเร็ว:</span>
+              <select id="tempoSelect">
+                <option value="440">ช้า</option>
+                <option value="310" selected>ปานกลาง</option>
+                <option value="220">เร็ว</option>
+              </select>
+            </label>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <!-- คำอธิบายสัญลักษณ์ -->
+        <div class="symbol-legend">
+          <span><i class="sym-dot solid"></i> วงกลมทึบ = ปิดรู</span>
+          <span><i class="sym-dot hollow"></i> วงกลมโปร่ง = เปิดรู</span>
+          <span class="legend-red"><i class="sym-dot red"></i> จุดสีแดงบนโน้ต (ดํ รํ มํ) = เสียงสูง (เป่าลมแรงขึ้น)</span>
+        </div>
+
+        <!-- ตารางโน้ตเพลง ท่อน 1 และ ท่อน 2 -->
+        <div class="song-sheet-container" id="songSheetGrid"></div>
+
+        <!-- ตารางสรุปนิ้วจับย่อด้านล่างโน้ตเพลง (ดูเทียบได้ทันทีโดยไม่ต้องเปลี่ยนหน้า) -->
+        <details class="quick-chart-drawer">
+          <summary>📋 ดูตารางสรุปการเปิด-ปิดรูขลุ่ยเพียงออครบทุกเสียง (ด - มํ)</summary>
+          <div class="chart-table-wrap">
+            <table class="fingering-table">
+              <thead>
+                <tr>
+                  <th>โน้ต</th>
+                  <th>รูหลัง</th>
+                  <th>มือซ้าย (1-3)</th>
+                  <th>มือขวา (4-7)</th>
+                  <th>แรงลม</th>
+                </tr>
+              </thead>
+              <tbody id="fingeringTableBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+    </div>
   </main>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
