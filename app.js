@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applySyncedTheme(activeThemeId, activeAccentHex);
 
   // ==========================================================================
-  // 2. เอนจินเสียงขลุ่ยเพียงออ (playRealisticKhlui) ตามโค้ดของคุณ
+  // 2. เอนจินเสียงขลุ่ยเพียงออ (playRealisticKhlui) ตามโค้ดเดิม + รองรับการลากเสียงยาว
   // ==========================================================================
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   let masterVolumeScale = 1.0; // ปรับตามแถบ Volume 0% - 150%
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (holdUntilRelease) {
       noiseGain.gain.exponentialRampToValueAtTime(Math.max(0.001, 0.012 * masterVolumeScale), now + 0.5);
-      activeHoldVoice = { oscMain, oscHarmonic, lfo, noise, masterGain, noiseGain };
+      activeHoldVoice = { oscMain, oscHarmonic, lfo, noise, masterGain, noiseGain, noteId };
     } else {
       noiseGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.012 * masterVolumeScale), now + safeDur);
       masterGain.gain.setValueAtTime(Math.max(0.0001, 0.38 * masterVolumeScale), now + safeDur - 0.15);
@@ -370,31 +370,63 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  // สร้างปุ่มแป้นโน้ต 2x5
+  // [เพิ่มระบบลากเสียง] รองรับการกดค้างและลากนิ้วข้ามปุ่มโน้ต (Slide / Glissando)
+  let isSlidingPad = false;
+  let currentSlidNoteId = null;
+
   const noteKeysGrid = document.getElementById('noteKeysGrid');
   khluiNotes.forEach(note => {
     const btn = document.createElement('button');
     btn.className = `pad-btn ${note.isHigh ? 'is-high' : ''}`;
     btn.dataset.noteId = note.id;
-    btn.title = `${note.label} [คีย์ ${note.key.toUpperCase()}]`;
+    btn.title = `${note.label} [กดค้างเพื่อลากเสียง / ลากข้ามปุ่มได้]`;
     btn.innerHTML = `<span class="pad-char">${note.char}</span>`;
 
     const startPlay = (e) => {
       e.preventDefault();
+      isSlidingPad = true;
+      currentSlidNoteId = note.id;
       selectAndShowNote(note, true);
       playRealisticKhlui(note.id, 0.8, true);
     };
 
-    const stopPlay = () => {
-      document.getElementById('airStream').className = 'mouth-slot';
-      stopRealisticKhlui();
-    };
-
     btn.addEventListener('pointerdown', startPlay);
-    btn.addEventListener('pointerup', stopPlay);
-    btn.addEventListener('pointerleave', stopPlay);
+    btn.addEventListener('pointerenter', () => {
+      if (isSlidingPad && currentSlidNoteId !== note.id) {
+        currentSlidNoteId = note.id;
+        selectAndShowNote(note, true);
+        playRealisticKhlui(note.id, 0.8, true);
+      }
+    });
 
     noteKeysGrid.appendChild(btn);
+  });
+
+  // รองรับการลากนิ้วบนหน้าจอสัมผัส (Touch Slide) ข้ามแป้นโน้ต
+  noteKeysGrid.addEventListener('pointermove', (e) => {
+    if (!isSlidingPad) return;
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const padBtn = target && target.closest('.pad-btn');
+    if (padBtn) {
+      const noteId = padBtn.dataset.noteId;
+      if (noteId && noteId !== currentSlidNoteId) {
+        const found = khluiNotes.find(n => n.id === noteId);
+        if (found) {
+          currentSlidNoteId = found.id;
+          selectAndShowNote(found, true);
+          playRealisticKhlui(found.id, 0.8, true);
+        }
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (isSlidingPad) {
+      isSlidingPad = false;
+      currentSlidNoteId = null;
+      document.getElementById('airStream').className = 'mouth-slot';
+      stopRealisticKhlui();
+    }
   });
 
   window.addEventListener('keydown', (e) => {
@@ -408,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('keyup', (e) => {
     const found = khluiNotes.find(n => n.key === e.key.toLowerCase());
-    if (found) {
+    if (found && (!activeHoldVoice || activeHoldVoice.noteId === found.id)) {
       document.getElementById('airStream').className = 'mouth-slot';
       stopRealisticKhlui();
     }
@@ -498,7 +530,6 @@ document.addEventListener('DOMContentLoaded', () => {
         measureEl.addEventListener('click', () => {
           stopAutoSong();
           const tempoMs = parseInt(document.getElementById('tempoSelect').value, 10) || 310;
-          const noteDurSec = Math.max(0.36, (tempoMs / 1000) * 1.65);
           const startIdx = timelineBeats.findIndex(b => b.measureEl === measureEl);
           if (startIdx === -1) return;
 
@@ -509,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (step >= 4) {
               clearInterval(previewTimer);
+              stopRealisticKhlui();
               document.getElementById('airStream').className = 'mouth-slot';
               return;
             }
@@ -519,7 +551,8 @@ document.addEventListener('DOMContentLoaded', () => {
               item.charEl.classList.add('active-beat');
               if (item.note) {
                 selectAndShowNote(item.note, true);
-                playRealisticKhlui(item.note.id, noteDurSec, false);
+                // [เพิ่มระบบลากเสียง] เป่าค้างไว้จนกว่าจะเจอตัวโน้ตถัดไปหรือจบห้อง
+                playRealisticKhlui(item.note.id, 0.8, true);
               }
             }
             step++;
@@ -537,7 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================================
-  // 5. ระบบเล่นอัตโนมัติ (Auto-Play)
+  // 5. ระบบเล่นอัตโนมัติ (Auto-Play + ลากเสียงตามขีด '-' ในโน้ตเพลงไทย)
   // ==========================================================================
   let songTimer = null;
   let beatPointer = 0;
@@ -561,7 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const tempoMs = parseInt(document.getElementById('tempoSelect').value, 10) || 310;
-    const noteDurSec = Math.max(0.36, (tempoMs / 1000) * 1.65);
     document.getElementById('playSongBtn').textContent = '⏸ กำลังเล่น...';
     beatPointer = 8; // เริ่มเป่าตั้งแต่ห้องที่ 3 (ด ร ด ฟ)
 
@@ -580,8 +612,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (b.note) {
         selectAndShowNote(b.note, true);
-        playRealisticKhlui(b.note.id, noteDurSec, false);
+        // [เพิ่มระบบลากเสียง] เป่าค้างต่อเนื่อง เพื่อให้ขีด '-' ถัดไปลากเสียงได้เนียน
+        playRealisticKhlui(b.note.id, 0.8, true);
       } else {
+        // หากเป็นห้องว่างทั้ง 4 จังหวะ ['-', '-', '-', '-'] ให้หยุดลมหายใจพักเสียง
         const measureIdx = Math.floor(beatPointer / 4);
         const isFullRest = timelineBeats
           .slice(measureIdx * 4, measureIdx * 4 + 4)
